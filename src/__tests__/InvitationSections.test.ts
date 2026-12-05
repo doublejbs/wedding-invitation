@@ -1587,6 +1587,10 @@ describe('guest name links (?to=)', () => {
     expect(source).toMatch(/\.title--guest \.title__names \{[^}]*margin-top: 2\.6em;/);
   });
 
+  it('writes the guest note in the gold of the rings', () => {
+    expect(readStudy('GreenhouseCover.html')).toMatch(/\.title__for \{[^}]*color: #a8843a;/);
+  });
+
   it('pulls a long note left just enough to stay on screen', async () => {
     visit('?to=' + encodeURIComponent('김민지 선배님'));
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
