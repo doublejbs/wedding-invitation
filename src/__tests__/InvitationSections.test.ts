@@ -1339,16 +1339,17 @@ describe('Directions.html', () => {
       const [marker] = maps.Marker.mock.calls[1];
       const content = marker.icon?.content;
 
-      expect(marker.position).toMatchObject({ lat: 37.48719, lng: 127.10051 });
+      expect(marker.position).toMatchObject({ lat: 37.48719, lng: 127.09941 });
       expect(marker.map).toBe(maps.Map.mock.instances[0]);
       expect(content.textContent.trim()).toBe('셔틀버스 탑승');
       expect(content.classList.contains('directions__pin')).toBe(true);
       expect(content.classList.contains('directions__pin--line')).toBe(true);
+      expect(content.classList.contains('directions__pin--below')).toBe(true);
       expect(marker.icon.anchor).toBeInstanceOf(maps.Point);
       expect(readStudy('Directions.html')).toMatch(/\.directions__pin--line \{[^}]*background: var\(--paper\);[^}]*border: 1px solid var\(--ink\);/);
     });
 
-    it('adds an outline pin for the parking lot at the meeting square', () => {
+    it('adds an outline pin for the parking lot beside the station, its pill above the spot', () => {
       vi.stubGlobal('IntersectionObserver', undefined);
 
       mountSection('Directions.html');
@@ -1362,11 +1363,12 @@ describe('Directions.html', () => {
       const [marker] = maps.Marker.mock.calls[2];
       const content = marker.icon?.content;
 
-      expect(marker.position).toMatchObject({ lat: 37.4864, lng: 127.0997 });
+      expect(marker.position).toMatchObject({ lat: 37.4874, lng: 127.1011 });
       expect(content.textContent.trim()).toBe('주차장');
       expect(content.classList.contains('directions__pin--line')).toBe(true);
       expect(content.classList.contains('directions__pin--below')).toBe(false);
-      expect(readStudy('Directions.html')).not.toContain('directions__pin--below');
+      expect(readStudy('Directions.html')).toMatch(/\.directions__pin--below \{[^}]*transform: translate\(-50%, 6px\);/);
+      expect(readStudy('Directions.html')).toMatch(/\.directions__pin--below::after \{[^}]*bottom: 100%;[^}]*border-bottom: 6px solid var\(--ink\);/);
     });
 
     it('draws the pin label as an ink pill with a small tail', () => {
