@@ -23,9 +23,9 @@ const SECTION_ORDER = ['커버', '인사말', '두 사람', '사진', '예식 �
 
 const TITLED_SECTIONS = ['오시는 길', '마음 전하실 곳', '신청곡'];
 
-const CENTRED_SECTIONS = ['오시는 길', '마음 전하실 곳', '마무리'];
+const CENTRED_SECTIONS = ['오시는 길', '마음 전하실 곳'];
 
-const DARK_SECTIONS = ['인사말', '마무리'];
+const DARK_SECTIONS = ['인사말'];
 
 const readStudy = (fileName: string) => {
   return readFileSync(resolve(STUDIES_DIR, fileName), 'utf-8');
@@ -198,9 +198,8 @@ describe('Invitation.html (built)', () => {
     expect(kit).toMatch(/\n\.pill:disabled \{[^}]*opacity: 0\.35;/);
     expect(kit.indexOf('\n.pill--line {')).toBeGreaterThan(kit.indexOf('\n.pill {'));
     expect(kit).toMatch(/\n\.section--dark \{[^}]*--pill-text: #161616;/);
-    expect(readStudy('Closing.html')).toMatch(/\.closing__share \{[^}]*flex-direction: column;[^}]*align-items: center;/);
     expect(readClasses('a[data-add-calendar]')).toEqual(['pill']);
-    expect(readClasses('button[data-share]')).toEqual(['pill']);
+    expect(readClasses('button[data-share]')).toEqual(['closing__share pill']);
     expect(readClasses('button[data-copy-url]')).toEqual([]);
     expect(readClasses('form[data-songs] button[type="submit"]')).toEqual(['pill']);
     expect(readClasses('a[data-map]')).toEqual(['pill pill--line', 'pill pill--line', 'pill pill--line']);
@@ -1042,7 +1041,7 @@ describe('section spacing', () => {
     ['Families.html', /\.families \{[^}]*padding-block: 64px 72px;/],
     ['GreetingCard.html', /padding-block: 56px 60px;/],
     ['PhotosScrapbook.html', /padding: 24px 0 40px;/],
-    ['Closing.html', /padding-top: 60px;[^}]*padding-bottom: calc\(80px \+ env\(safe-area-inset-bottom, 0px\)\);/],
+    ['Closing.html', /\.closing \{[^}]*padding: 0 0 calc\(80px \+ env\(safe-area-inset-bottom, 0px\)\);/],
   ])('%s keeps the tighter padding', (file, pattern) => {
     expect(readStudy(file)).toMatch(pattern);
   });
@@ -1731,6 +1730,76 @@ describe('Closing.html', () => {
     // The markup has no copy pill of its own; only the script lends the share pill data-copy-url when needed.
     expect(readStudy('Closing.html')).not.toMatch(/<button[^>]*data-copy-url/);
     expect(section.textContent?.replace(/\s+/g, ' ').trim()).toBe('청첩장 보내기');
+  });
+
+  it('floats the share pill at the lower right, small and without a shadow', () => {
+    const source = readStudy('Closing.html');
+
+    mountSection('Closing.html');
+
+    expect(query('button[data-share]').classList.contains('closing__share')).toBe(true);
+    expect(source).toMatch(/\.closing__share \{[^}]*position: fixed;[^}]*bottom: calc\(16px \+ env\(safe-area-inset-bottom, 0px\)\);[^}]*min-height: 40px;[^}]*border: 1px solid var\(--paper\);/);
+    expect(source).toMatch(/\.closing__share\[data-visible='false'\] \{[^}]*opacity: 0;[^}]*pointer-events: none;/);
+    expect(source).not.toMatch(/section--dark|data-tone/);
+  });
+
+  // The closing after a stand-in cover, as on the built page.
+  const mountClosingAfterCover = () => {
+    const source = readStudy('Closing.html');
+    const markup = source.match(/<section[\s\S]*<\/section>/);
+
+    if (!markup) {
+      throw new Error('Closing.html has no <section> element');
+    }
+
+    document.body.innerHTML = `<section class="card" aria-label="커버"></section>${markup[0]}<input id="song-title">`;
+    runScript(readStudy('SectionKit.js'));
+    [...source.matchAll(/<script>([\s\S]*?)<\/script>/g)].forEach((script) => {
+      runScript(script[1]);
+    });
+
+    return query<HTMLButtonElement>('button[data-share]');
+  };
+
+  it('shows the share pill at once where the cover cannot be watched, and hides it while typing', () => {
+    vi.stubGlobal('IntersectionObserver', undefined);
+
+    const share = mountClosingAfterCover();
+    const input = query<HTMLInputElement>('#song-title');
+
+    expect(share.dataset.visible).toBe('true');
+    input.focus();
+    expect(share.dataset.visible).toBe('false');
+    input.blur();
+    expect(share.dataset.visible).toBe('true');
+  });
+
+  it('keeps the share pill hidden while the cover is on screen', () => {
+    const callbacks: IntersectionObserverCallback[] = [];
+
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe = vi.fn();
+
+        disconnect = vi.fn();
+
+        constructor(callback: IntersectionObserverCallback) {
+          callbacks.push(callback);
+        }
+      },
+    );
+
+    const share = mountClosingAfterCover();
+    const report = (isIntersecting: boolean) => {
+      callbacks[0]([{ isIntersecting } as IntersectionObserverEntry], {} as IntersectionObserver);
+    };
+
+    expect(share.dataset.visible).toBe('false');
+    report(false);
+    expect(share.dataset.visible).toBe('true');
+    report(true);
+    expect(share.dataset.visible).toBe('false');
   });
 
   it('offers a share action and does not repeat the names', () => {

@@ -23,11 +23,11 @@
     white-space: nowrap;
   }
 
-  /* The sleeve and the record behind it, centred as one piece: the record is as wide as the sleeve and sits a third
-     out to the right, so the piece is 1.33 sleeves wide and fits the 24px page gutters at rest. */
+  /* The sleeve, 24px narrower than the column, and the record behind it: 80% of the sleeve, a third of the way in,
+     so at rest it stays on screen even at 320px wide. */
   .songs__form {
-    --sleeve-w: min(260px, calc((100vw - 48px) / 1.33));
-    width: calc(var(--sleeve-w) * 1.33);
+    --sleeve-w: min(290px, calc(100vw - 72px));
+    max-width: 320px;
     margin: 32px auto 0;
   }
 
@@ -37,9 +37,9 @@
 
   .songs__disc {
     position: absolute;
-    top: 12px;
+    top: calc(12px + var(--sleeve-w) * 0.1);
     left: calc(var(--sleeve-w) * 0.33);
-    width: var(--sleeve-w);
+    width: calc(var(--sleeve-w) * 0.8);
     aspect-ratio: 1;
     border-radius: 50%;
     background: repeating-radial-gradient(circle, #1b1b1b 0 3px, #2a2a2a 3px 4px);
@@ -58,8 +58,7 @@
     position: relative;
     box-sizing: border-box;
     width: var(--sleeve-w);
-    min-height: var(--sleeve-w);
-    padding: 22px 20px 24px;
+    padding: 22px 24px 30px;
     background: #fbf8ef url("textures/paper.png") 0 0 / 200px 200px repeat;
     border: 1.5px solid #3a3a37;
     text-align: center;
@@ -68,7 +67,7 @@
   .songs__script {
     margin: 0 0 10px;
     font-family: 'Homemade Apple', cursive;
-    font-size: min(28px, calc((var(--sleeve-w) - 40px) / 7.8));
+    font-size: min(28px, calc((var(--sleeve-w) - 48px) / 7.8));
     white-space: nowrap;
     line-height: 1.6;
     color: var(--ink);

@@ -7,24 +7,35 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500&family=Noto+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="SectionKit.css">
 <style>
-  /* Closing: the greeting's twin on black paper, now one pill only: 청첩장 보내기 (SectionsSpec 2-7). The stamp,
-     the last words and the copy pill were taken out at the couple's request. No title, no drawing. */
+  /* Closing (SectionsSpec 2-7): no black band any more, only 청첩장 보내기 as a small pill floating at the lower right.
+     It waits until the cover is off screen and steps aside while a guest is typing. The section keeps just enough
+     room at the very end so the last lines are never under the pill. No title, no drawing. */
   .closing {
-    padding-top: 60px;
-    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    padding: 0 0 calc(80px + env(safe-area-inset-bottom, 0px));
   }
 
+  /* On wide screens it hugs the 440px page column instead of the window edge. A paper line keeps it visible on the
+     black greeting; no shadow, as everywhere else. */
   .closing__share {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    position: fixed;
+    right: max(16px, calc((100vw - 440px) / 2 + 16px));
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    z-index: 20;
+    min-height: 40px;
+    padding: 0 18px;
+    border: 1px solid var(--paper);
+    font-size: 14px;
+    transition: opacity 0.25s ease-out;
+  }
+
+  .closing__share[data-visible='false'] {
+    opacity: 0;
+    pointer-events: none;
   }
 </style>
 
-<section class="section section--detail section--dark closing" data-tone="dark" aria-label="마무리">
-  <div class="closing__share">
-    <button class="pill" type="button" data-share>청첩장 보내기</button>
-  </div>
+<section class="section closing" aria-label="마무리">
+  <button class="pill closing__share" type="button" data-share data-visible="false">청첩장 보내기</button>
 </section>
 
 <script src="SectionKit.js"></script>
@@ -40,7 +51,45 @@
       return;
     }
 
-    // No share sheet (most desktop browsers): the pill copies the address, so the closing is never empty.
+    // Hidden while the cover is on screen or a field has focus (the pill would sit over the keyboard).
+    const cover = document.querySelector('main > section:first-child, section.card');
+    let isCoverOnScreen = false;
+    let isTyping = false;
+
+    const showOrHide = () => {
+      shareButton.dataset.visible = String(!isCoverOnScreen && !isTyping);
+    };
+
+    const isField = (element) => {
+      return element instanceof HTMLElement && element.matches('input, textarea, select');
+    };
+
+    const handleFocusIn = (event) => {
+      isTyping = isField(event.target);
+      showOrHide();
+    };
+
+    const handleFocusOut = () => {
+      isTyping = false;
+      showOrHide();
+    };
+
+    const handleCoverChange = (entries) => {
+      isCoverOnScreen = entries[entries.length - 1].isIntersecting;
+      showOrHide();
+    };
+
+    document.addEventListener('focusin', handleFocusIn);
+    document.addEventListener('focusout', handleFocusOut);
+
+    if (cover && cover !== shareButton.closest('section') && typeof IntersectionObserver === 'function') {
+      isCoverOnScreen = true;
+      new IntersectionObserver(handleCoverChange).observe(cover);
+    }
+
+    showOrHide();
+
+    // No share sheet (most desktop browsers): the pill copies the address instead, so it always does something.
     if (typeof navigator.share !== 'function') {
       shareButton.dataset.copyUrl = '';
 
