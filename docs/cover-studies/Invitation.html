@@ -4,7 +4,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Noto+Sans+KR:wght@400;500;700&family=Homemade+Apple&display=swap" rel="stylesheet">
 <style>
   /* SectionKit */
   /* Shared kit for every section after the cover (see docs/SectionsSpec.md, chapter 1).
@@ -1299,35 +1299,186 @@
     }
   }
 
-  /* Song request (docs/SectionsSpec.md 2-8): the last section, on white paper. A record drawing, the title, one
-     sentence, three crayon lines (title, artist, sender) and one send pill. Each song is kept in a Google Sheet. */
+  /* Song request (docs/SectionsSpec.md 2-8): on white paper. A record drawing, the title, one sentence, then a
+     record sleeve to write on, like a request slip at a DJ booth: "Play our song" in hand lettering, three
+     crayon lines (title, artist, sender) and one send pill. A black record peeks out from behind the sleeve and
+     spins out while the song is being sent. Songs go to a Google Sheet; the ones sent so far hang below as small
+     sleeves (title and artist only). */
+
+  /* The record may run past the screen edge (more so while sending): clip it there, never scroll sideways. */
+  .songs {
+    overflow-x: clip;
+  }
 
   .songs__form {
-    margin: 24px auto 0;
-    max-width: 300px;
+    margin: 32px auto 0;
+    max-width: 320px;
+  }
+
+  /* The sleeve and the record behind it. The record is as wide as the sleeve and sits a third out to the right. */
+  .songs__record {
+    --sleeve-w: min(290px, calc(100% - 24px));
+    position: relative;
+    width: 100%;
+  }
+
+  .songs__disc {
+    position: absolute;
+    top: 12px;
+    left: calc(var(--sleeve-w) * 0.33);
+    width: var(--sleeve-w);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: repeating-radial-gradient(circle, #1b1b1b 0 3px, #2a2a2a 3px 4px);
+  }
+
+  /* Red centre label with a paper spindle hole. */
+  .songs__disc::after {
+    content: '';
+    position: absolute;
+    inset: 36%;
+    border-radius: 50%;
+    background: radial-gradient(circle, #f3ede0 0 12%, var(--bloom) 13%);
+  }
+
+  .songs__sleeve {
+    position: relative;
+    box-sizing: border-box;
+    width: var(--sleeve-w);
+    padding: 22px 24px 30px;
+    background: #fbf8ef url("textures/paper.png") 0 0 / 200px 200px repeat;
+    border: 1.5px solid #3a3a37;
     text-align: center;
+  }
+
+  .songs__script {
+    margin: 0 0 10px;
+    font-family: 'Homemade Apple', cursive;
+    font-size: 28px;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+
+  /* One printed line per field: the label on the left, the crayon line running on to the right. */
+  .songs__row {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    margin: 0;
   }
 
   .songs__row + .songs__row {
-    margin-top: 14px;
+    margin-top: 10px;
   }
 
   .songs__row .label {
-    display: block;
-    line-height: 1.6;
+    flex: none;
+    padding-bottom: 6px;
+    color: var(--ink);
+    font-size: 13px;
+    white-space: nowrap;
   }
 
   .songs .field {
-    text-align: center;
+    flex: 1;
+    min-width: 0;
+    text-align: left;
   }
 
   .songs__send {
-    margin-top: 28px;
+    margin: 28px 0 0;
+    text-align: center;
   }
 
   .songs__result {
     margin: 18px 0 0;
     min-height: 1.6em;
+    text-align: center;
+  }
+
+  /* While sending, the record slides further out of the sleeve and spins (motion only for those who allow it). */
+  @media (prefers-reduced-motion: no-preference) {
+    .songs__disc {
+      transition: transform 0.4s ease-out;
+    }
+
+    .songs__form[aria-busy='true'] .songs__disc {
+      transform: translateX(18%);
+      animation: songs-spin 1.2s linear 0.4s infinite;
+    }
+
+    @keyframes songs-spin {
+      from {
+        transform: translateX(18%) rotate(0deg);
+      }
+
+      to {
+        transform: translateX(18%) rotate(360deg);
+      }
+    }
+  }
+
+  /* The wall: songs already sent, each a small sleeve with a record peeking out, two staggered columns. */
+  .songs__wall {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    max-width: 340px;
+    margin: 36px auto 0;
+    padding: 0 0 12px;
+    list-style: none;
+  }
+
+  .songs__wall[hidden] {
+    display: none;
+  }
+
+  .songs__card {
+    position: relative;
+    box-sizing: border-box;
+    padding-right: 16px;
+    text-align: center;
+    overflow-wrap: anywhere;
+    transform: rotate(-2deg);
+  }
+
+  .songs__card:nth-child(even) {
+    top: 12px;
+    transform: rotate(1.8deg);
+  }
+
+  .songs__card-disc {
+    position: absolute;
+    top: 8px;
+    right: -2px;
+    width: 74px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: repeating-radial-gradient(circle, #1b1b1b 0 2px, #2a2a2a 2px 3px);
+  }
+
+  .songs__card-sleeve {
+    position: relative;
+    min-height: 60px;
+    padding: 16px 8px;
+    background: #fbf8ef;
+    border: 1px solid #3a3a37;
+  }
+
+  .songs__card-title {
+    display: block;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.45;
+  }
+
+  .songs__card-artist {
+    display: block;
+    margin-top: 2px;
+    color: var(--soft);
+    font-size: 13px;
+    line-height: 1.5;
   }
 
   /* Closing: the greeting's twin on black paper, now one pill only: 청첩장 보내기 (SectionsSpec 2-7). The stamp,
@@ -1595,18 +1746,24 @@
   <p class="prose">예식에서 함께 듣고 싶은 노래를<br>남겨 주세요.</p>
 
   <form class="songs__form" data-songs method="post" action="#" novalidate>
-    <p class="songs__row">
-      <label class="label" for="song-title">곡 제목</label>
-      <input class="field" id="song-title" name="title" type="text" maxlength="100" autocomplete="off" enterkeyhint="next">
-    </p>
-    <p class="songs__row">
-      <label class="label" for="song-artist">가수</label>
-      <input class="field" id="song-artist" name="artist" type="text" maxlength="100" autocomplete="off" enterkeyhint="next">
-    </p>
-    <p class="songs__row">
-      <label class="label" for="song-from">보내는 분</label>
-      <input class="field" id="song-from" name="from" type="text" maxlength="100" autocomplete="name" enterkeyhint="send">
-    </p>
+    <div class="songs__record">
+      <span class="songs__disc" aria-hidden="true"></span>
+      <div class="songs__sleeve">
+        <p class="songs__script" lang="en">Play our song</p>
+        <p class="songs__row">
+          <label class="label" for="song-title">곡 제목</label>
+          <input class="field" id="song-title" name="title" type="text" maxlength="100" autocomplete="off" enterkeyhint="next">
+        </p>
+        <p class="songs__row">
+          <label class="label" for="song-artist">가수</label>
+          <input class="field" id="song-artist" name="artist" type="text" maxlength="100" autocomplete="off" enterkeyhint="next">
+        </p>
+        <p class="songs__row">
+          <label class="label" for="song-from">보내는 분</label>
+          <input class="field" id="song-from" name="from" type="text" maxlength="100" autocomplete="name" enterkeyhint="send">
+        </p>
+      </div>
+    </div>
 
     <p class="songs__send">
       <button class="pill" type="submit" disabled>보내기</button>
@@ -1615,6 +1772,9 @@
     <!-- No live role: the sentence is read out once, when it takes focus. -->
     <p class="prose songs__result" data-songs-result tabindex="-1"></p>
   </form>
+
+  <!-- Filled by the script from the sheet; stays hidden until at least one song is on it. -->
+  <ul class="songs__wall" data-songs-wall aria-label="받은 신청곡" hidden></ul>
 </section>
 
 <section class="section section--detail section--dark closing" data-tone="dark" aria-label="마무리">
@@ -3367,7 +3527,9 @@
     // Shuttle stop in front of Sindonga Apartment, west of Suseo Station exit 1 (estimated from the user's map capture).
     const SHUTTLE_POSITION = { lat: 37.48719, lng: 127.10051 };
     const SHUTTLE_NAME = '셔틀버스 탑승';
-    const MAP_ZOOM = 14;
+    // Suseo Station near the middle (the couple's request; estimated position), one step closer than the first zoom 14.
+    const MAP_CENTER = { lat: 37.48745, lng: 127.10175 };
+    const MAP_ZOOM = 15;
     const LOAD_MARGIN = '600px 0px';
     const box = document.querySelector('.directions [data-naver-map]');
 
@@ -3393,7 +3555,7 @@
       const position = new maps.LatLng(VENUE_POSITION.lat, VENUE_POSITION.lng);
       // Still map: dragging and wheel would catch the page scroll; only the zoom buttons stay.
       const map = new maps.Map(box, {
-        center: position,
+        center: new maps.LatLng(MAP_CENTER.lat, MAP_CENTER.lng),
         zoom: MAP_ZOOM,
         draggable: false,
         pinchZoom: false,
@@ -3522,7 +3684,10 @@
   (() => {
     const SONGS_ENDPOINT = 'https://script.google.com/macros/s/AKfycby5uPphorZGwpQPQkhopi-B9BdUXKFPFq1YCzJU0a2vKlK5vIUAPfgd6n0QSfDyDN4Quw/exec';
     const SEND_TIMEOUT_MS = 10000;
-    const SENT_TEXT = '신청곡이 전해졌어요. 고맙습니다.';
+    const SENT_TEXT = '신청곡이 전해졌어요. 감사합니다.';
+    const LOAD_MARGIN = '600px 0px';
+    const SEND_LABEL = '보내기';
+    const SENDING_LABEL = '보내는 중';
     const ERROR_TEXT = '보내지 못했어요. 잠시 뒤 다시 보내 주세요.';
     const PREVIEW_TEXT = '시안이라 아직 저장되지는 않아요.';
 
@@ -3537,6 +3702,7 @@
     const fromInput = form.querySelector('input[name="from"]');
     const submitButton = form.querySelector('button[type="submit"]');
     const result = form.querySelector('[data-songs-result]');
+    const wall = document.querySelector('[data-songs-wall]');
     let isSending = false;
 
     // Trimmed, inner runs of whitespace folded to one space (the sheet script cleans values the same way).
@@ -3583,6 +3749,102 @@
       }
     };
 
+    // One small sleeve: title and artist only, never the sender. Every line goes in as text: guests wrote it,
+    // so it is never read as HTML.
+    const createCard = (song) => {
+      const card = document.createElement('li');
+      const disc = document.createElement('span');
+      const sleeve = document.createElement('div');
+      const title = document.createElement('span');
+
+      card.className = 'songs__card';
+      disc.className = 'songs__card-disc';
+      disc.setAttribute('aria-hidden', 'true');
+      sleeve.className = 'songs__card-sleeve';
+      title.className = 'songs__card-title';
+      title.textContent = song.title;
+      sleeve.append(title);
+
+      if (song.artist) {
+        const artist = document.createElement('span');
+
+        artist.className = 'songs__card-artist';
+        artist.textContent = song.artist;
+        sleeve.append(artist);
+      }
+
+      card.append(disc, sleeve);
+
+      return card;
+    };
+
+    const readSong = (song) => {
+      return {
+        title: String(song?.title ?? '').trim(),
+        artist: String(song?.artist ?? '').trim(),
+      };
+    };
+
+    const showWall = (songs) => {
+      if (!wall) {
+        return;
+      }
+
+      wall.replaceChildren(...songs.map(readSong).filter((song) => song.title).map(createCard));
+      wall.hidden = wall.childElementCount === 0;
+    };
+
+    const pinSong = (song) => {
+      if (!wall) {
+        return;
+      }
+
+      wall.prepend(createCard(song));
+      wall.hidden = false;
+    };
+
+    // The wall is read once (a plain GET), when the section comes near the viewport. Any failure only hides it.
+    const loadWall = async () => {
+      try {
+        const response = await fetch(SONGS_ENDPOINT);
+
+        if (!response.ok) {
+          throw new Error(`Song list failed: ${response.status}`);
+        }
+
+        const body = await response.json();
+
+        if (!body || body.ok !== true || !Array.isArray(body.songs)) {
+          throw new Error('Song list was not read');
+        }
+
+        showWall(body.songs);
+      } catch {
+        showWall([]);
+      }
+    };
+
+    const watchWall = () => {
+      if (!wall || !SONGS_ENDPOINT) {
+        return;
+      }
+
+      if (typeof IntersectionObserver !== 'function') {
+        loadWall();
+
+        return;
+      }
+
+      const handleIntersect = (entries, observer) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          loadWall();
+        }
+      };
+
+      new IntersectionObserver(handleIntersect, { rootMargin: LOAD_MARGIN }).observe(wall.closest('section') ?? wall);
+    };
+
     const handleTitleInput = () => {
       if (titleInput) {
         titleInput.removeAttribute('aria-invalid');
@@ -3613,26 +3875,33 @@
       }
 
       isSending = true;
+      // The record spins out of its sleeve while this is set (see the stylesheet).
+      form.setAttribute('aria-busy', 'true');
 
       if (submitButton) {
         submitButton.disabled = true;
+        submitButton.textContent = SENDING_LABEL;
       }
 
       try {
         await send(payload);
         form.reset();
+        pinSong(payload);
         showResult(SENT_TEXT);
       } catch {
         showResult(ERROR_TEXT);
       } finally {
         isSending = false;
+        form.removeAttribute('aria-busy');
 
         if (submitButton) {
           submitButton.disabled = false;
+          submitButton.textContent = SEND_LABEL;
         }
       }
     };
 
+    watchWall();
     titleInput?.addEventListener('input', handleTitleInput);
     form.addEventListener('submit', handleSubmit);
 

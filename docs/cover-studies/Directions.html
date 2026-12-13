@@ -177,7 +177,9 @@
     // Shuttle stop in front of Sindonga Apartment, west of Suseo Station exit 1 (estimated from the user's map capture).
     const SHUTTLE_POSITION = { lat: 37.48719, lng: 127.10051 };
     const SHUTTLE_NAME = '셔틀버스 탑승';
-    const MAP_ZOOM = 14;
+    // Suseo Station near the middle (the couple's request; estimated position), one step closer than the first zoom 14.
+    const MAP_CENTER = { lat: 37.48745, lng: 127.10175 };
+    const MAP_ZOOM = 15;
     const LOAD_MARGIN = '600px 0px';
     const box = document.querySelector('.directions [data-naver-map]');
 
@@ -203,7 +205,7 @@
       const position = new maps.LatLng(VENUE_POSITION.lat, VENUE_POSITION.lng);
       // Still map: dragging and wheel would catch the page scroll; only the zoom buttons stay.
       const map = new maps.Map(box, {
-        center: position,
+        center: new maps.LatLng(MAP_CENTER.lat, MAP_CENTER.lng),
         zoom: MAP_ZOOM,
         draggable: false,
         pinchZoom: false,

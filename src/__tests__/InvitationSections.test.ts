@@ -1292,9 +1292,9 @@ describe('Directions.html', () => {
       const [target, options] = maps.Map.mock.calls[0];
 
       expect(target).toBe(box);
-      expect(options.center).toMatchObject(VENUE);
+      expect(options.center).toMatchObject({ lat: 37.48745, lng: 127.10175 });
       expect(options).toMatchObject({
-        zoom: 14,
+        zoom: 15,
         draggable: false,
         scrollWheel: false,
         pinchZoom: false,
@@ -1750,6 +1750,15 @@ describe('SongRequest.html', () => {
     query<HTMLFormElement>('form[data-songs]').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   };
 
+  // The wall asks for the list with a GET; sending a song is the only POST.
+  const postCalls = (spy: ReturnType<typeof vi.fn>) => {
+    return spy.mock.calls.filter((call) => (call[1] as RequestInit | undefined)?.method === 'POST') as unknown as [string, RequestInit][];
+  };
+
+  const listResponse = (songs: { title: string; artist?: string; from?: string }[]) => {
+    return { ok: true, json: async () => ({ ok: true, songs }) };
+  };
+
   afterEach(() => {
     vi.unstubAllGlobals();
   });
@@ -1780,7 +1789,7 @@ describe('SongRequest.html', () => {
 
     expect(title.getAttribute('aria-invalid')).toBe('true');
     expect(document.activeElement).toBe(title);
-    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(postCalls(fetchSpy)).toHaveLength(0);
   });
 
   it('says it is only a draft while no sheet address is set', async () => {
@@ -1793,23 +1802,26 @@ describe('SongRequest.html', () => {
   });
 
   it('sends the song to the sheet as plain text, thanks the guest and clears the lines for another', async () => {
-    const fetchSpy = vi.fn(async () => ({ ok: true, json: async () => ({ ok: true }) }));
+    const fetchSpy = vi.fn(async (_url: string, init?: RequestInit) => {
+      return init?.method === 'POST' ? { ok: true, json: async () => ({ ok: true }) } : listResponse([]);
+    });
 
     vi.stubGlobal('fetch', fetchSpy);
     mountSongs(ENDPOINT);
+    await flushPromises();
     fill('  너의   의미 ', '아이유', '민지');
     submit();
     await flushPromises();
 
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(postCalls(fetchSpy)).toHaveLength(1);
 
-    const [url, init] = fetchSpy.mock.calls[0] as unknown as [string, RequestInit];
+    const [url, init] = postCalls(fetchSpy)[0];
 
     expect(url).toBe(ENDPOINT);
     expect(init.method).toBe('POST');
     expect((init.headers as Record<string, string>)['Content-Type']).toBe('text/plain;charset=utf-8');
     expect(JSON.parse(String(init.body))).toEqual({ title: '너의 의미', artist: '아이유', from: '민지' });
-    expect(query('[data-songs-result]').textContent).toBe('신청곡이 전해졌어요. 고맙습니다.');
+    expect(query('[data-songs-result]').textContent).toBe('신청곡이 전해졌어요. 감사합니다.');
     expect(query<HTMLInputElement>('#song-title').value).toBe('');
     expect(query<HTMLInputElement>('#song-artist').value).toBe('');
   });
@@ -1825,6 +1837,115 @@ describe('SongRequest.html', () => {
     expect(query<HTMLInputElement>('#song-title').value).toBe('너의 의미');
   });
 
+  it('writes the request on a plain record sleeve, a record peeking out behind it', () => {
+    const section = mountSection('SongRequest.html');
+    const form = query('form[data-songs]');
+    const sleeve = form.querySelector('.songs__sleeve');
+    const source = readStudy('SongRequest.html');
+
+    expect(section.querySelector('.songs__form img, .songs__wall img')).toBeNull();
+    expect(sleeve?.querySelector('.songs__script')?.textContent).toBe('Play our song');
+    expect(sleeve?.querySelectorAll('input.field')).toHaveLength(3);
+    expect(form.querySelector('.songs__disc')?.getAttribute('aria-hidden')).toBe('true');
+    expect(source).not.toMatch(/sprig|greenhouse/);
+    expect(section.querySelector('.songs__note, .songs__tape')).toBeNull();
+    expect(source).toContain('family=Homemade+Apple');
+    expect(source).toMatch(/\.songs \{[^}]*overflow-x: clip;/);
+    expect(source).toMatch(/@media \(prefers-reduced-motion: no-preference\)[\s\S]*songs-spin/);
+  });
+
+  it('spins the record out of its sleeve while sending, then puts it back', async () => {
+    let answer: (value: unknown) => void = () => {};
+
+    vi.stubGlobal('fetch', vi.fn((_url: string, init?: RequestInit) => {
+      if (init?.method !== 'POST') {
+        return Promise.resolve(listResponse([]));
+      }
+
+      return new Promise((resolve) => {
+        answer = resolve;
+      });
+    }));
+    mountSongs(ENDPOINT);
+    await flushPromises();
+    fill('너의 의미');
+    submit();
+
+    const form = query('form[data-songs]');
+    const button = query<HTMLButtonElement>('form[data-songs] button[type="submit"]');
+
+    expect(form.getAttribute('aria-busy')).toBe('true');
+    expect(button.textContent).toBe('보내는 중');
+    expect(button.disabled).toBe(true);
+
+    answer({ ok: true, json: async () => ({ ok: true }) });
+    await flushPromises();
+
+    expect(form.hasAttribute('aria-busy')).toBe(false);
+    expect(button.textContent).toBe('보내기');
+    expect(button.disabled).toBe(false);
+  });
+
+  it('pins the songs already sent on the wall as notes, newest first, as plain text', async () => {
+    const fetchSpy = vi.fn(async () => listResponse([
+      { title: '너의 의미', artist: '아이유', from: '민지' },
+      { title: '<b>사랑</b>', artist: '', from: '' },
+    ]));
+
+    vi.stubGlobal('fetch', fetchSpy);
+    const section = mountSongs(ENDPOINT);
+    await flushPromises();
+
+    const [url, init] = fetchSpy.mock.calls[0] as unknown as [string, RequestInit | undefined];
+    const wall = query<HTMLUListElement>('ul.songs__wall');
+    const notes = [...wall.querySelectorAll('li.songs__card')];
+
+    expect(url).toBe(ENDPOINT);
+    expect(init?.method ?? 'GET').toBe('GET');
+    expect(wall.hidden).toBe(false);
+    expect(wall.getAttribute('aria-label')).toBe('받은 신청곡');
+    expect(notes).toHaveLength(2);
+    expect(notes[0].querySelector('.songs__card-title')?.textContent).toBe('너의 의미');
+    expect(notes[0].querySelector('.songs__card-artist')?.textContent).toBe('아이유');
+    expect(notes[0].textContent).not.toContain('민지');
+    expect(notes[0].querySelector('.songs__card-from')).toBeNull();
+    expect(notes[1].querySelector('.songs__card-title')?.textContent).toBe('<b>사랑</b>');
+    expect(notes[1].querySelector('b')).toBeNull();
+    expect(notes[1].querySelector('.songs__card-artist')).toBeNull();
+    expect(section.contains(wall)).toBe(true);
+  });
+
+  it('hides the wall when the list cannot be read or is empty', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => listResponse([])));
+    mountSongs(ENDPOINT);
+    await flushPromises();
+
+    expect(query<HTMLUListElement>('ul.songs__wall').hidden).toBe(true);
+
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
+    mountSongs(ENDPOINT);
+    await flushPromises();
+
+    expect(query<HTMLUListElement>('ul.songs__wall').hidden).toBe(true);
+  });
+
+  it('pins a song just sent at the front of the wall', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init?: RequestInit) => {
+      return init?.method === 'POST' ? { ok: true, json: async () => ({ ok: true }) } : listResponse([{ title: '봄날' }]);
+    }));
+    mountSongs(ENDPOINT);
+    await flushPromises();
+    fill('너의 의미', '아이유', '민지');
+    submit();
+    await flushPromises();
+
+    const wall = query<HTMLUListElement>('ul.songs__wall');
+    const titles = [...wall.querySelectorAll('.songs__card-title')].map((title) => title.textContent);
+
+    expect(wall.hidden).toBe(false);
+    expect(titles).toEqual(['너의 의미', '봄날']);
+  });
+
   it("sends to the couple's deployed Apps Script web app", () => {
     expect(readStudy('SongRequest.html')).toMatch(/const SONGS_ENDPOINT = 'https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec';/);
   });
@@ -1835,5 +1956,8 @@ describe('SongRequest.html', () => {
     expect(script).toContain("const SHEET_NAME = '신청곡';");
     expect(script).toContain("const HEADERS = ['받은 시각', '곡 제목', '가수', '보내는 분'];");
     expect(script).toMatch(/function doPost\(e\)/);
+    expect(script).toMatch(/function doGet\(\)/);
+    expect(script).toContain('const LIST_LIMIT = 60;');
+    expect(script).toContain('.map(([title, artist]) => ({ title, artist }))');
   });
 });
