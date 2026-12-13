@@ -7,21 +7,21 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500&family=Noto+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="SectionKit.css">
 <style>
-  /* Greeting: no title, the greeting alone on the page paper (the user's request, 2026-12-13: the black band
-     with the stamp felt out of place once the closing's black band was gone). Nothing is painted, so the page's
-     paper grain runs straight through; the ink type is the kit's .prose. */
+  /* Greeting: no title, the couple's own handwriting on the page paper (the user's request, 2026-12-13).
+     illustrations/greeting.png is their note, tidied and cut out by scripts/BuildGreetingHandwriting.py
+     (ink #161616 on transparent). Nothing is painted, so the page's paper grain runs straight through. */
   .greeting {
     padding-block: 56px 60px;
+  }
+
+  .greeting__hand {
+    display: block;
+    width: min(280px, 76vw);
+    height: auto;
+    margin: 0 auto;
   }
 </style>
 
 <section class="section greeting" aria-label="인사말">
-  <p class="prose greeting__note">
-    겨울 끝자락에 만난 두 사람이<br>
-    봄을 몇 번이나 함께 맞았습니다.<br>
-    이제 서로의 계절이 되어<br>
-    한 집에서 봄을 기다리려 합니다.<br>
-    햇살 가득한 온실에서 내딛는<br>
-    저희의 첫걸음을 지켜봐 주세요.
-  </p>
+  <img class="greeting__hand" src="illustrations/greeting.png" width="1096" height="1166" loading="lazy" decoding="async" alt="겨울 끝자락에 만난 두 사람이 봄을 몇 번이나 함께 맞았습니다. 이제 서로의 계절이 되어 한 집에서 봄을 기다리려 합니다. 햇살 가득한 온실에서 내딛는 저희의 첫걸음을 지켜봐 주세요.">
 </section>

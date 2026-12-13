@@ -312,7 +312,7 @@ describe('site/ (deploy build)', () => {
     const page = readFileSync(resolve(SITE_DIR, 'index.html'), 'utf-8');
     const names = [...new Set([...page.matchAll(/illustrations\/([\w-]+\.png)/g)].map((match) => match[1]))];
 
-    expect(names.sort()).toEqual(['arch.png', 'envelope.png', 'greenhouse.png', 'record.png', 'share.png']);
+    expect(names.sort()).toEqual(['arch.png', 'envelope.png', 'greenhouse.png', 'greeting.png', 'record.png', 'share.png']);
     names.forEach((name) => {
       expect(existsSync(resolve(SITE_DIR, 'illustrations', name)), name).toBe(true);
     });
@@ -796,27 +796,41 @@ describe('GreenhouseCover.html weather', () => {
 });
 
 describe('GreetingCard.html', () => {
-  it('puts only the greeting on the page paper: no black, no stamp, no photo', () => {
+  const GREETING_TEXT =
+    '겨울 끝자락에 만난 두 사람이 봄을 몇 번이나 함께 맞았습니다. 이제 서로의 계절이 되어 한 집에서 봄을 기다리려 합니다. 햇살 가득한 온실에서 내딛는 저희의 첫걸음을 지켜봐 주세요.';
+
+  it('puts the handwritten greeting on the page paper: no black, no stamp, no photo', () => {
     const section = mountSection('GreetingCard.html');
     const source = readStudy('GreetingCard.html');
 
     expect(section.dataset.tone).toBeUndefined();
     expect(section.classList.contains('section--dark')).toBe(false);
-    expect(section.querySelector('[data-stamp], img')).toBeNull();
-    expect(source).not.toMatch(/paper-black|stamp-frame|#000|background:/);
+    expect(section.querySelector('[data-stamp]')).toBeNull();
+    expect(source).not.toMatch(/paper-black|stamp-frame|photos\/|#000|background:/);
     expect(source).not.toMatch(/drop-shadow|box-shadow/);
   });
 
-  it('holds only the greeting: no title and no signature', () => {
+  it('holds only the handwriting image, with the whole greeting as its text', () => {
     const section = mountSection('GreetingCard.html');
-    const note = query('.greeting__note');
+    const hand = query<HTMLImageElement>('img.greeting__hand');
 
     expect(section.children).toHaveLength(1);
-    expect(section.firstElementChild).toBe(note);
-    expect(note.classList.contains('prose')).toBe(true);
-    expect(section.querySelector('.section-title')).toBeNull();
-    expect(section.querySelector('[data-signature]')).toBeNull();
-    expect(section.textContent).not.toContain('드림');
+    expect(section.firstElementChild).toBe(hand);
+    expect(hand.getAttribute('src')).toBe('illustrations/greeting.png');
+    expect(hand.getAttribute('alt')).toBe(GREETING_TEXT);
+    expect(Number(hand.getAttribute('width'))).toBeGreaterThan(0);
+    expect(Number(hand.getAttribute('height'))).toBeGreaterThan(0);
+    expect(section.querySelector('.section-title, [data-signature], .prose')).toBeNull();
+    expect(readStudy('GreetingCard.html')).toMatch(/\.greeting__hand \{[^}]*width: min\(280px, 76vw\);/);
+  });
+
+  it('ships the tidied handwriting cut out on a transparent background, and keeps the original off the site', () => {
+    const bytes = readFileSync(resolve(STUDIES_DIR, 'illustrations/greeting.png'));
+
+    // PNG colour type 6 (RGBA) at byte 25 of the IHDR chunk.
+    expect(bytes[25]).toBe(6);
+    expect(existsSync(resolve(STUDIES_DIR, 'handwriting-source/greeting-original.png'))).toBe(true);
+    expect(existsSync(resolve(process.cwd(), 'scripts/BuildGreetingHandwriting.py'))).toBe(true);
   });
 });
 
