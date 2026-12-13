@@ -78,32 +78,6 @@ const SCENES = {
     CONTEXT.beginPath(); CONTEXT.moveTo(72, 62); CONTEXT.lineTo(120, 100); CONTEXT.lineTo(168, 62); fillCrayon(IVORY, 30, r, EDGE);
     CONTEXT.beginPath(); CONTEXT.arc(120, 100, 6, 0, Math.PI * 2); fillCrayon(BLOOMS[1], 6, r, null);
   },
-  'reply-card'() { // a reply card with a pencil and a sprig
-    const r = createRandom(83);
-    put('leaf', 82, 64, 30, { angle: 2.9, color: GREENS[0] }); put('leaf', 74, 76, 26, { angle: 2.2, color: GREENS[2] }); put('bloom', 84, 58, 14, { color: BLOOMS[0] }); put('bloom', 70, 70, 10, { color: BLOOMS[2] });
-    CONTEXT.save(); CONTEXT.translate(120, 98); CONTEXT.rotate(-.06);
-    CONTEXT.beginPath(); CONTEXT.rect(-42, -36, 84, 64); fillCrayon(IVORY, 46, r, EDGE);
-    crayonLine(-28, -14, 28, -14, 1.1, '#9a958a', r); crayonLine(-28, 0, 28, 0, 1.1, '#9a958a', r); crayonLine(-28, 14, 12, 14, 1.1, '#9a958a', r);
-    CONTEXT.strokeStyle = BLOOMS[0]; CONTEXT.lineWidth = 2; CONTEXT.lineCap = 'round'; CONTEXT.beginPath(); CONTEXT.moveTo(16, 12); CONTEXT.lineTo(21, 18); CONTEXT.lineTo(30, 6); CONTEXT.stroke();
-    CONTEXT.restore();
-    CONTEXT.save(); CONTEXT.translate(166, 104); CONTEXT.rotate(.75);
-    CONTEXT.beginPath(); CONTEXT.rect(-3.5, -34, 7, 56); fillCrayon('#e8c65a', 20, r, null);
-    CONTEXT.beginPath(); CONTEXT.moveTo(-3.5, 22); CONTEXT.lineTo(3.5, 22); CONTEXT.lineTo(0, 31); CONTEXT.closePath(); fillCrayon('#e9d7b6', 6, r, null);
-    CONTEXT.beginPath(); CONTEXT.rect(-3.5, -40, 7, 6); fillCrayon(BLOOMS[3], 6, r, null);
-    CONTEXT.restore();
-  },
-  'chairs'() { // two ceremony chairs with flowers tied to the backs
-    const r = createRandom(71);
-    for (const cx of [92, 148]) {
-      const L = cx - 18, Rt = cx + 18;
-      crayonLine(L, 56, L, 144, 2, '#b99b72', r); crayonLine(Rt, 56, Rt, 144, 2, '#b99b72', r);
-      crayonLine(L, 56, Rt, 56, 2, '#b99b72', r); crayonLine(L, 70, Rt, 70, 1.4, '#b99b72', r); crayonLine(L, 84, Rt, 84, 1.4, '#b99b72', r);
-      CONTEXT.beginPath(); CONTEXT.rect(L - 3, 104, 42, 7); fillCrayon(IVORY, 20, r, EDGE);
-      crayonLine(L + 2, 111, L - 2, 144, 1.8, '#b99b72', r); crayonLine(Rt - 2, 111, Rt + 2, 144, 1.8, '#b99b72', r);
-      put('leaf', cx - 6, 60, 16, { angle: 2.4, color: GREENS[0] }); put('leaf', cx + 6, 60, 16, { angle: -2.4, color: GREENS[2] }); put('leaf', cx, 62, 14, { angle: 0.2, color: GREENS[3] });
-      put('bloom', cx - 5, 56, 11, { color: BLOOMS[0] }); put('bloom', cx + 6, 54, 10, { color: BLOOMS[3] }); put('bloom', cx, 64, 8, { color: IVORY });
-    }
-  },
 };
 
 const scene = SCENES[new URLSearchParams(location.search).get('n')];
