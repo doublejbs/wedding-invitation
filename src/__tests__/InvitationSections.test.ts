@@ -1062,6 +1062,7 @@ describe('Directions.html', () => {
       { label: '지하철', text: '수서역 하차 후 3호선, 수인분당선 1번 출구앞 셔틀버스 이용' },
       { label: '주차', text: '수서역 1번 출구 공영주차장 이용 후셔틀버스 탑승 (무료 주차권은 축의대에서 수령)' },
       { label: '셔틀버스', text: '수서역 1번 출구 신동아 아파트 앞 탑승' },
+      { label: '도보', text: '수서역에서 걸어서 12분' },
     ]);
     expect(section.textContent).not.toContain('○');
   });
@@ -1151,8 +1152,9 @@ describe('Directions.html', () => {
     });
 
     expect(links.map((link) => link.dataset.map)).toEqual(['naver', 'kakao', 'tmap']);
-    expect(hrefs[0]).toContain('map.naver.com');
-    expect(hrefs[1]).toContain('map.kakao.com');
+    // The place links the couple shared from the Naver Map and Kakao Map apps (each opens the venue pin).
+    expect(hrefs[0]).toBe('https://naver.me/xk9mfJya');
+    expect(hrefs[1]).toBe('https://kko.to/Z8DySGjjqT');
     expect(hrefs[2]).toContain('tmap');
   });
 
