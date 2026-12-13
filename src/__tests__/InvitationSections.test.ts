@@ -1291,7 +1291,7 @@ describe('Directions.html', () => {
       const [target, options] = maps.Map.mock.calls[0];
 
       expect(target).toBe(box);
-      expect(options.center).toMatchObject({ lat: 37.48645, lng: 127.10045 });
+      expect(options.center).toMatchObject({ lat: 37.48545, lng: 127.09915 });
       expect(options).toMatchObject({
         zoom: 15,
         draggable: false,
@@ -1348,7 +1348,7 @@ describe('Directions.html', () => {
       expect(readStudy('Directions.html')).toMatch(/\.directions__pin--line \{[^}]*background: var\(--paper\);[^}]*border: 1px solid var\(--ink\);/);
     });
 
-    it('adds an outline pin for the parking lot, its pill hanging below the spot', () => {
+    it('adds an outline pin for the parking lot at the meeting square', () => {
       vi.stubGlobal('IntersectionObserver', undefined);
 
       mountSection('Directions.html');
@@ -1362,11 +1362,11 @@ describe('Directions.html', () => {
       const [marker] = maps.Marker.mock.calls[2];
       const content = marker.icon?.content;
 
-      expect(marker.position).toMatchObject({ lat: 37.4875435, lng: 127.1004975 });
+      expect(marker.position).toMatchObject({ lat: 37.4864, lng: 127.0997 });
       expect(content.textContent.trim()).toBe('주차장');
       expect(content.classList.contains('directions__pin--line')).toBe(true);
-      expect(content.classList.contains('directions__pin--below')).toBe(true);
-      expect(readStudy('Directions.html')).toMatch(/\.directions__pin--below \{[^}]*transform: translate\(-50%, 6px\);/);
+      expect(content.classList.contains('directions__pin--below')).toBe(false);
+      expect(readStudy('Directions.html')).not.toContain('directions__pin--below');
     });
 
     it('draws the pin label as an ink pill with a small tail', () => {
