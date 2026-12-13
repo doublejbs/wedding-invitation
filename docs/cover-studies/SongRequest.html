@@ -18,9 +18,11 @@
     overflow-x: clip;
   }
 
-  /* One line, even at 320px wide (the couple's request). */
-  .songs__lead {
-    white-space: nowrap;
+  /* The question is the title (the couple's request): too long for the kit's title size, so it takes the large
+     line size and two lines, which fit at 320px wide. */
+  .songs__title {
+    font-size: clamp(22px, 6.6vw, 26px);
+    line-height: 1.45;
   }
 
   /* The sleeve, 24px narrower than the column, and the record behind it: 80% of the sleeve, a third of the way in,
@@ -201,9 +203,7 @@
 
 <section class="section section--detail songs" aria-label="신청곡">
   <img class="section-art" src="illustrations/record.png" width="720" height="450" alt="" loading="lazy" decoding="async">
-  <h2 class="section-title">신청곡</h2>
-
-  <p class="prose songs__lead">예식에서 함께 듣고 싶은 노래를 남겨 주세요.</p>
+  <h2 class="section-title songs__title">예식에서 함께 듣고 싶은<br>노래를 남겨 주세요</h2>
 
   <form class="songs__form" data-songs method="post" action="#" novalidate>
     <div class="songs__record">

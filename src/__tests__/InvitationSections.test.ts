@@ -23,6 +23,9 @@ const SECTION_ORDER = ['커버', '인사말', '두 사람', '사진', '예식 �
 
 const TITLED_SECTIONS = ['오시는 길', '마음 전하실 곳', '신청곡'];
 
+// Sections whose title is not their name: the song request asks its question as the title.
+const SECTION_TITLES: Record<string, string> = { 신청곡: '예식에서 함께 듣고 싶은노래를 남겨 주세요' };
+
 const CENTRED_SECTIONS = ['오시는 길', '마음 전하실 곳'];
 
 const DARK_SECTIONS = ['인사말'];
@@ -160,12 +163,12 @@ describe('Invitation.html (built)', () => {
       expect(section?.classList.contains('section--detail'), label).toBe(true);
       expect(titles, label).toHaveLength(1);
       expect(titles[0]?.classList.contains('section-title'), label).toBe(true);
-      expect(titles[0]?.textContent?.trim(), label).toBe(label);
+      expect(titles[0]?.textContent?.trim(), label).toBe(SECTION_TITLES[label] ?? label);
     });
 
     const headings = [...builtDocument.querySelectorAll('main > section h2')].map((heading) => heading.textContent?.trim());
 
-    expect(headings).toEqual(TITLED_SECTIONS);
+    expect(headings).toEqual(TITLED_SECTIONS.map((label) => SECTION_TITLES[label] ?? label));
     expect(builtDocument.querySelector('.section-kicker')).toBeNull();
     expect(readStudy('SectionKit.css')).not.toContain('.section-kicker');
   });
@@ -1863,8 +1866,10 @@ describe('SongRequest.html', () => {
     const section = mountSection('SongRequest.html');
     const labels = [...section.querySelectorAll('form label')].map((label) => label.textContent?.trim());
 
-    expect(section.querySelector('h2.section-title')?.textContent).toBe('신청곡');
-    expect(section.querySelector('.prose')?.innerHTML.trim()).toBe('예식에서 함께 듣고 싶은 노래를 남겨 주세요.');
+    expect(section.querySelector('h2.section-title')?.innerHTML.split('<br>').map((line) => line.trim())).toEqual(['예식에서 함께 듣고 싶은', '노래를 남겨 주세요']);
+    expect(section.getAttribute('aria-label')).toBe('신청곡');
+    expect(section.querySelector('.prose:not(.songs__result)')).toBeNull();
+    expect(readStudy('SongRequest.html')).toMatch(/\.songs__title \{[^}]*font-size: clamp\(22px, 6\.6vw, 26px\);/);
     expect(labels).toEqual(['곡 제목', '가수', '보내는 분']);
     expect([...section.querySelectorAll('input.field')].map((input) => input.getAttribute('name'))).toEqual(['title', 'artist', 'from']);
     expect(section.textContent).not.toContain('*');
