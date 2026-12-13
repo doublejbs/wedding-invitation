@@ -1291,7 +1291,7 @@ describe('Directions.html', () => {
       const [target, options] = maps.Map.mock.calls[0];
 
       expect(target).toBe(box);
-      expect(options.center).toMatchObject({ lat: 37.48645, lng: 127.10045 });
+      expect(options.center).toMatchObject({ lat: 37.48545, lng: 127.09915 });
       expect(options).toMatchObject({
         zoom: 15,
         draggable: false,
