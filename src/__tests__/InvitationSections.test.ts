@@ -298,7 +298,7 @@ describe('site/ (deploy build)', () => {
     const page = readFileSync(resolve(SITE_DIR, 'index.html'), 'utf-8');
     const names = [...new Set([...page.matchAll(/illustrations\/([\w-]+\.png)/g)].map((match) => match[1]))];
 
-    expect(names.sort()).toEqual(['arch.png', 'envelope.png', 'greenhouse.png', 'record.png']);
+    expect(names.sort()).toEqual(['arch.png', 'envelope.png', 'greenhouse.png', 'record.png', 'share.png']);
     names.forEach((name) => {
       expect(existsSync(resolve(SITE_DIR, 'illustrations', name)), name).toBe(true);
     });
@@ -1726,10 +1726,10 @@ describe('Closing.html', () => {
     const section = mountSection('Closing.html');
 
     expect(section.querySelectorAll('button')).toHaveLength(1);
-    expect(section.querySelector('[data-stamp], img, .prose, .pill--line, .section-title, .section-art')).toBeNull();
+    expect(section.querySelector('[data-stamp], img:not(.closing__icon), .prose, .pill--line, .section-title, .section-art')).toBeNull();
     // The markup has no copy pill of its own; only the script lends the share pill data-copy-url when needed.
     expect(readStudy('Closing.html')).not.toMatch(/<button[^>]*data-copy-url/);
-    expect(section.textContent?.replace(/\s+/g, ' ').trim()).toBe('청첩장 보내기');
+    expect(section.textContent?.trim()).toBe('');
   });
 
   it('floats the share pill at the lower right, small and without a shadow', () => {
@@ -1738,7 +1738,10 @@ describe('Closing.html', () => {
     mountSection('Closing.html');
 
     expect(query('button[data-share]').classList.contains('closing__share')).toBe(true);
-    expect(source).toMatch(/\.closing__share \{[^}]*position: fixed;[^}]*bottom: calc\(16px \+ env\(safe-area-inset-bottom, 0px\)\);[^}]*min-height: 40px;[^}]*border: 1px solid var\(--paper\);/);
+    expect(source).toMatch(/\.closing__share \{[^}]*position: fixed;[^}]*bottom: calc\(16px \+ env\(safe-area-inset-bottom, 0px\)\);[^}]*min-width: 44px;[^}]*min-height: 44px;[^}]*border: 1px solid var\(--paper\);/);
+    expect(query('button[data-share]').getAttribute('aria-label')).toBe('청첩장 공유하기');
+    expect(query('button[data-share] img')?.getAttribute('src')).toBe('illustrations/share.png');
+    expect(query('button[data-share] img')?.getAttribute('alt')).toBe('');
     expect(source).toMatch(/\.closing__share\[data-visible='false'\] \{[^}]*opacity: 0;[^}]*pointer-events: none;/);
     expect(source).not.toMatch(/section--dark|data-tone/);
   });

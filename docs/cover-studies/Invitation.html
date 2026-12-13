@@ -1502,7 +1502,7 @@
     line-height: 1.5;
   }
 
-  /* Closing (SectionsSpec 2-7): no black band any more, only 청첩장 보내기 as a small pill floating at the lower right.
+  /* Closing (SectionsSpec 2-7): no black band any more, only a share icon in a small ink circle floating at the lower right.
      It waits until the cover is off screen and steps aside while a guest is typing. The section keeps just enough
      room at the very end so the last lines are never under the pill. No title, no drawing. */
   .closing {
@@ -1516,11 +1516,19 @@
     right: max(16px, calc((100vw - 440px) / 2 + 16px));
     bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     z-index: 20;
-    min-height: 40px;
-    padding: 0 18px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
     border: 1px solid var(--paper);
-    font-size: 14px;
+    font-size: 13px;
     transition: opacity 0.25s ease-out;
+  }
+
+  /* Paper lines on the ink circle. While 복사했어요 shows in its place the circle stretches to fit the words. */
+  .closing__icon {
+    display: block;
+    width: 22px;
+    height: 22px;
   }
 
   .closing__share[data-visible='false'] {
@@ -1812,7 +1820,7 @@
 </section>
 
 <section class="section closing" aria-label="마무리">
-  <button class="pill closing__share" type="button" data-share data-visible="false">청첩장 보내기</button>
+  <button class="pill closing__share" type="button" data-share data-visible="false" aria-label="청첩장 공유하기"><img class="closing__icon" src="illustrations/share.png" width="66" height="66" alt=""></button>
 </section>
 </main>
 

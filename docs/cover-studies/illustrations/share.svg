@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="66" height="66" fill="none" stroke="#fbfbf8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Share icon for the floating share button (SectionsSpec 2-7): an arrow rising out of an open box, paper on ink. -->
+  <path d="M8 10H6.5v10h11V10H16"/>
+  <path d="M12 3.5v11"/>
+  <path d="M8.5 7 12 3.5 15.5 7"/>
+</svg>
