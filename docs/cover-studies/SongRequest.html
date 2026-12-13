@@ -18,23 +18,28 @@
     overflow-x: clip;
   }
 
-  .songs__form {
-    margin: 32px auto 0;
-    max-width: 320px;
+  /* One line, even at 320px wide (the couple's request). */
+  .songs__lead {
+    white-space: nowrap;
   }
 
-  /* The sleeve and the record behind it. The record is as wide as the sleeve and sits a third out to the right. */
+  /* The sleeve, 24px narrower than the column, and the record behind it: 80% of the sleeve, a third of the way in,
+     so at rest it stays on screen even at 320px wide. */
+  .songs__form {
+    --sleeve-w: min(290px, calc(100vw - 72px));
+    max-width: 320px;
+    margin: 32px auto 0;
+  }
+
   .songs__record {
-    --sleeve-w: min(290px, calc(100% - 24px));
     position: relative;
-    width: 100%;
   }
 
   .songs__disc {
     position: absolute;
-    top: 12px;
+    top: calc(12px + var(--sleeve-w) * 0.1);
     left: calc(var(--sleeve-w) * 0.33);
-    width: var(--sleeve-w);
+    width: calc(var(--sleeve-w) * 0.8);
     aspect-ratio: 1;
     border-radius: 50%;
     background: repeating-radial-gradient(circle, #1b1b1b 0 3px, #2a2a2a 3px 4px);
@@ -62,7 +67,8 @@
   .songs__script {
     margin: 0 0 10px;
     font-family: 'Homemade Apple', cursive;
-    font-size: 28px;
+    font-size: min(28px, calc((var(--sleeve-w) - 48px) / 7.8));
+    white-space: nowrap;
     line-height: 1.6;
     color: var(--ink);
   }
@@ -93,12 +99,15 @@
     text-align: left;
   }
 
+  /* The pill sits under the middle of the sleeve, not of the page (it used to land between sleeve and record). */
   .songs__send {
-    margin: 28px 0 0;
+    width: var(--sleeve-w);
+    margin: 32px 0 0;
     text-align: center;
   }
 
   .songs__result {
+    width: var(--sleeve-w);
     margin: 18px 0 0;
     min-height: 1.6em;
     text-align: center;
@@ -111,17 +120,17 @@
     }
 
     .songs__form[aria-busy='true'] .songs__disc {
-      transform: translateX(18%);
+      transform: translateX(14%);
       animation: songs-spin 1.2s linear 0.4s infinite;
     }
 
     @keyframes songs-spin {
       from {
-        transform: translateX(18%) rotate(0deg);
+        transform: translateX(14%) rotate(0deg);
       }
 
       to {
-        transform: translateX(18%) rotate(360deg);
+        transform: translateX(14%) rotate(360deg);
       }
     }
   }
@@ -194,7 +203,7 @@
   <img class="section-art" src="illustrations/record.png" width="720" height="450" alt="" loading="lazy" decoding="async">
   <h2 class="section-title">신청곡</h2>
 
-  <p class="prose">예식에서 함께 듣고 싶은 노래를<br>남겨 주세요.</p>
+  <p class="prose songs__lead">예식에서 함께 듣고 싶은 노래를 남겨 주세요.</p>
 
   <form class="songs__form" data-songs method="post" action="#" novalidate>
     <div class="songs__record">

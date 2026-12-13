@@ -23,9 +23,9 @@ const SECTION_ORDER = ['커버', '인사말', '두 사람', '사진', '예식 �
 
 const TITLED_SECTIONS = ['오시는 길', '마음 전하실 곳', '신청곡'];
 
-const CENTRED_SECTIONS = ['오시는 길', '마음 전하실 곳', '마무리'];
+const CENTRED_SECTIONS = ['오시는 길', '마음 전하실 곳'];
 
-const DARK_SECTIONS = ['인사말', '마무리'];
+const DARK_SECTIONS = ['인사말'];
 
 const readStudy = (fileName: string) => {
   return readFileSync(resolve(STUDIES_DIR, fileName), 'utf-8');
@@ -198,9 +198,8 @@ describe('Invitation.html (built)', () => {
     expect(kit).toMatch(/\n\.pill:disabled \{[^}]*opacity: 0\.35;/);
     expect(kit.indexOf('\n.pill--line {')).toBeGreaterThan(kit.indexOf('\n.pill {'));
     expect(kit).toMatch(/\n\.section--dark \{[^}]*--pill-text: #161616;/);
-    expect(readStudy('Closing.html')).toMatch(/\.closing__share \{[^}]*flex-direction: column;[^}]*align-items: center;/);
     expect(readClasses('a[data-add-calendar]')).toEqual(['pill']);
-    expect(readClasses('button[data-share]')).toEqual(['pill']);
+    expect(readClasses('button[data-share]')).toEqual(['closing__share pill']);
     expect(readClasses('button[data-copy-url]')).toEqual([]);
     expect(readClasses('form[data-songs] button[type="submit"]')).toEqual(['pill']);
     expect(readClasses('a[data-map]')).toEqual(['pill pill--line', 'pill pill--line', 'pill pill--line']);
@@ -299,7 +298,7 @@ describe('site/ (deploy build)', () => {
     const page = readFileSync(resolve(SITE_DIR, 'index.html'), 'utf-8');
     const names = [...new Set([...page.matchAll(/illustrations\/([\w-]+\.png)/g)].map((match) => match[1]))];
 
-    expect(names.sort()).toEqual(['arch.png', 'envelope.png', 'greenhouse.png', 'record.png']);
+    expect(names.sort()).toEqual(['arch.png', 'envelope.png', 'greenhouse.png', 'record.png', 'share.png']);
     names.forEach((name) => {
       expect(existsSync(resolve(SITE_DIR, 'illustrations', name)), name).toBe(true);
     });
@@ -1042,7 +1041,7 @@ describe('section spacing', () => {
     ['Families.html', /\.families \{[^}]*padding-block: 64px 72px;/],
     ['GreetingCard.html', /padding-block: 56px 60px;/],
     ['PhotosScrapbook.html', /padding: 24px 0 40px;/],
-    ['Closing.html', /padding-top: 60px;[^}]*padding-bottom: calc\(80px \+ env\(safe-area-inset-bottom, 0px\)\);/],
+    ['Closing.html', /\.closing \{[^}]*padding: 0 0 calc\(80px \+ env\(safe-area-inset-bottom, 0px\)\);/],
   ])('%s keeps the tighter padding', (file, pattern) => {
     expect(readStudy(file)).toMatch(pattern);
   });
@@ -1292,7 +1291,7 @@ describe('Directions.html', () => {
       const [target, options] = maps.Map.mock.calls[0];
 
       expect(target).toBe(box);
-      expect(options.center).toMatchObject({ lat: 37.48745, lng: 127.10175 });
+      expect(options.center).toMatchObject({ lat: 37.48645, lng: 127.10045 });
       expect(options).toMatchObject({
         zoom: 15,
         draggable: false,
@@ -1301,7 +1300,7 @@ describe('Directions.html', () => {
         keyboardShortcuts: false,
         zoomControl: true,
       });
-      expect(maps.Marker).toHaveBeenCalledTimes(2);
+      expect(maps.Marker).toHaveBeenCalledTimes(3);
 
       const [marker] = maps.Marker.mock.calls[0];
 
@@ -1347,6 +1346,27 @@ describe('Directions.html', () => {
       expect(content.classList.contains('directions__pin--line')).toBe(true);
       expect(marker.icon.anchor).toBeInstanceOf(maps.Point);
       expect(readStudy('Directions.html')).toMatch(/\.directions__pin--line \{[^}]*background: var\(--paper\);[^}]*border: 1px solid var\(--ink\);/);
+    });
+
+    it('adds an outline pin for the parking lot, its pill hanging below the spot', () => {
+      vi.stubGlobal('IntersectionObserver', undefined);
+
+      mountSection('Directions.html');
+
+      const maps = stubNaverMaps();
+
+      findMapScripts()[0].dispatchEvent(new Event('load'));
+
+      expect(maps.Marker.mock.calls).toHaveLength(3);
+
+      const [marker] = maps.Marker.mock.calls[2];
+      const content = marker.icon?.content;
+
+      expect(marker.position).toMatchObject({ lat: 37.4875435, lng: 127.1004975 });
+      expect(content.textContent.trim()).toBe('주차장');
+      expect(content.classList.contains('directions__pin--line')).toBe(true);
+      expect(content.classList.contains('directions__pin--below')).toBe(true);
+      expect(readStudy('Directions.html')).toMatch(/\.directions__pin--below \{[^}]*transform: translate\(-50%, 6px\);/);
     });
 
     it('draws the pin label as an ink pill with a small tail', () => {
@@ -1418,7 +1438,8 @@ describe('GiftAccounts.html', () => {
     const note = query('.gift__atm');
 
     expect(note.innerHTML.split('<br>').map((line) => line.trim())).toEqual([
-      '※ 식장에는 ATM이 없어요. 바로 옆 건물',
+      '※ 식장에는 ATM이 없어요.',
+      '바로 옆 건물',
       '세븐일레븐 강남포레스트점 ATM(걸어서 1분)을 이용해 주세요.',
     ]);
     expect(note.closest('[data-side-panel]')).toBeNull();
@@ -1705,10 +1726,83 @@ describe('Closing.html', () => {
     const section = mountSection('Closing.html');
 
     expect(section.querySelectorAll('button')).toHaveLength(1);
-    expect(section.querySelector('[data-stamp], img, .prose, .pill--line, .section-title, .section-art')).toBeNull();
+    expect(section.querySelector('[data-stamp], img:not(.closing__icon), .prose, .pill--line, .section-title, .section-art')).toBeNull();
     // The markup has no copy pill of its own; only the script lends the share pill data-copy-url when needed.
     expect(readStudy('Closing.html')).not.toMatch(/<button[^>]*data-copy-url/);
-    expect(section.textContent?.replace(/\s+/g, ' ').trim()).toBe('청첩장 보내기');
+    expect(section.textContent?.trim()).toBe('');
+  });
+
+  it('floats the share pill at the lower right, small and without a shadow', () => {
+    const source = readStudy('Closing.html');
+
+    mountSection('Closing.html');
+
+    expect(query('button[data-share]').classList.contains('closing__share')).toBe(true);
+    expect(source).toMatch(/\.closing__share \{[^}]*position: fixed;[^}]*bottom: calc\(16px \+ env\(safe-area-inset-bottom, 0px\)\);[^}]*min-width: 44px;[^}]*min-height: 44px;[^}]*border: 1px solid var\(--paper\);/);
+    expect(query('button[data-share]').getAttribute('aria-label')).toBe('청첩장 공유하기');
+    expect(query('button[data-share] img')?.getAttribute('src')).toBe('illustrations/share.png');
+    expect(query('button[data-share] img')?.getAttribute('alt')).toBe('');
+    expect(source).toMatch(/\.closing__share\[data-visible='false'\] \{[^}]*opacity: 0;[^}]*pointer-events: none;/);
+    expect(source).not.toMatch(/section--dark|data-tone/);
+  });
+
+  // The closing after a stand-in cover, as on the built page.
+  const mountClosingAfterCover = () => {
+    const source = readStudy('Closing.html');
+    const markup = source.match(/<section[\s\S]*<\/section>/);
+
+    if (!markup) {
+      throw new Error('Closing.html has no <section> element');
+    }
+
+    document.body.innerHTML = `<section class="card" aria-label="커버"></section>${markup[0]}<input id="song-title">`;
+    runScript(readStudy('SectionKit.js'));
+    [...source.matchAll(/<script>([\s\S]*?)<\/script>/g)].forEach((script) => {
+      runScript(script[1]);
+    });
+
+    return query<HTMLButtonElement>('button[data-share]');
+  };
+
+  it('shows the share pill at once where the cover cannot be watched, and hides it while typing', () => {
+    vi.stubGlobal('IntersectionObserver', undefined);
+
+    const share = mountClosingAfterCover();
+    const input = query<HTMLInputElement>('#song-title');
+
+    expect(share.dataset.visible).toBe('true');
+    input.focus();
+    expect(share.dataset.visible).toBe('false');
+    input.blur();
+    expect(share.dataset.visible).toBe('true');
+  });
+
+  it('keeps the share pill hidden while the cover is on screen', () => {
+    const callbacks: IntersectionObserverCallback[] = [];
+
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe = vi.fn();
+
+        disconnect = vi.fn();
+
+        constructor(callback: IntersectionObserverCallback) {
+          callbacks.push(callback);
+        }
+      },
+    );
+
+    const share = mountClosingAfterCover();
+    const report = (isIntersecting: boolean) => {
+      callbacks[0]([{ isIntersecting } as IntersectionObserverEntry], {} as IntersectionObserver);
+    };
+
+    expect(share.dataset.visible).toBe('false');
+    report(false);
+    expect(share.dataset.visible).toBe('true');
+    report(true);
+    expect(share.dataset.visible).toBe('false');
   });
 
   it('offers a share action and does not repeat the names', () => {
@@ -1768,7 +1862,7 @@ describe('SongRequest.html', () => {
     const labels = [...section.querySelectorAll('form label')].map((label) => label.textContent?.trim());
 
     expect(section.querySelector('h2.section-title')?.textContent).toBe('신청곡');
-    expect(section.querySelector('.prose')?.innerHTML.split('<br>').map((line) => line.trim())).toEqual(['예식에서 함께 듣고 싶은 노래를', '남겨 주세요.']);
+    expect(section.querySelector('.prose')?.innerHTML.trim()).toBe('예식에서 함께 듣고 싶은 노래를 남겨 주세요.');
     expect(labels).toEqual(['곡 제목', '가수', '보내는 분']);
     expect([...section.querySelectorAll('input.field')].map((input) => input.getAttribute('name'))).toEqual(['title', 'artist', 'from']);
     expect(section.textContent).not.toContain('*');
