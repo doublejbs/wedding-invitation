@@ -194,7 +194,7 @@
     // Parking beside the Suin-Bundang line's Suseo Station, by the tracks (estimated from the couple's marked map
     // capture, scaled against the venue and parking pins on the live map).
     const PARKING_POSITION = { lat: 37.4874, lng: 127.1011 };
-    const PARKING_NAME = '주차장';
+    const PARKING_NAME = '수서역 공영주차장';
     // Suseo Station near the middle (the couple's request; estimated position), one step closer than the first zoom 14.
     // Nudged about 300 m south-west of the station (two 150 m steps) so the map content sits up and to the right.
     const MAP_CENTER = { lat: 37.48545, lng: 127.09915 };
@@ -222,12 +222,13 @@
       }
 
       const position = new maps.LatLng(VENUE_POSITION.lat, VENUE_POSITION.lng);
-      // Still map: dragging and wheel would catch the page scroll; only the zoom buttons stay.
+      // Guests can drag and pinch the map (the couple's request); the wheel stays off so scrolling the page with a
+      // mouse never zooms the map on the way past.
       const map = new maps.Map(box, {
         center: new maps.LatLng(MAP_CENTER.lat, MAP_CENTER.lng),
         zoom: MAP_ZOOM,
-        draggable: false,
-        pinchZoom: false,
+        draggable: true,
+        pinchZoom: true,
         scrollWheel: false,
         keyboardShortcuts: false,
         disableDoubleClickZoom: true,
