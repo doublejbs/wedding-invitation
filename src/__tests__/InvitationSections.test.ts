@@ -28,7 +28,7 @@ const SECTION_TITLES: Record<string, string> = { 신청곡: '예식에서 함께
 
 const CENTRED_SECTIONS = ['오시는 길', '마음 전하실 곳'];
 
-const DARK_SECTIONS = ['인사말'];
+const DARK_SECTIONS: string[] = [];
 
 const readStudy = (fileName: string) => {
   return readFileSync(resolve(STUDIES_DIR, fileName), 'utf-8');
@@ -218,7 +218,7 @@ describe('Invitation.html (built)', () => {
     expect(photosSection?.querySelectorAll('button[data-photo]')).toHaveLength(18);
   });
 
-  it('opens and closes the letter on black paper', () => {
+  it('puts every section on the same paper: no black section', () => {
     const dark = [...builtDocument.querySelectorAll('main > section[data-tone="dark"]')].map((section) => {
       return section.getAttribute('aria-label');
     });
@@ -352,8 +352,10 @@ describe('site/ (deploy build)', () => {
     });
   });
 
-  it('ships the stamp paper the greeting photo sits in', () => {
-    expect(readPngSize('textures/stamp-frame.png').width).toBeGreaterThan(400);
+  it('keeps the stamp paper in the repo but leaves it off the site now that the greeting has no stamp', () => {
+    expect(existsSync(resolve(process.cwd(), 'docs/cover-studies/textures/stamp-frame.png'))).toBe(true);
+    expect(existsSync(resolve(SITE_DIR, 'textures/stamp-frame.png'))).toBe(false);
+    expect(readFileSync(resolve(SITE_DIR, 'index.html'), 'utf-8')).not.toContain('stamp-frame.png');
   });
 });
 
@@ -632,35 +634,27 @@ describe('GreenhouseCover.html weather', () => {
 });
 
 describe('GreetingCard.html', () => {
-  it('sets the two printed-cover photos inside the paper stamp, one above the other, on a black section', () => {
+  it('puts only the greeting on the page paper: no black, no stamp, no photo', () => {
     const section = mountSection('GreetingCard.html');
-    const stamps = document.querySelectorAll('[data-stamp]');
-    const frame = query<HTMLImageElement>('[data-stamp] img.greeting__frame');
-    const photos = [...document.querySelectorAll<HTMLImageElement>('[data-stamp] img.greeting__photo')];
-    const note = query('.greeting__note');
+    const source = readStudy('GreetingCard.html');
 
-    expect(section.dataset.tone).toBe('dark');
-    expect(stamps).toHaveLength(1);
-    expect(frame.getAttribute('src')).toBe('textures/stamp-frame.png');
-    expect(frame.getAttribute('alt')).toBe('');
-    expect(photos.map((photo) => photo.getAttribute('src'))).toEqual(['photos/photo-12.jpg', 'photos/photo-04.jpg']);
-
-    photos.forEach((photo) => {
-      expect(photo.getAttribute('alt')?.trim()).toBeTruthy();
-      expect(photo.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    });
-
-    expect(document.querySelector('[data-stamp-outline]')).toBeNull();
-    expect(readStudy('GreetingCard.html')).not.toMatch(/drop-shadow|box-shadow/);
+    expect(section.dataset.tone).toBeUndefined();
+    expect(section.classList.contains('section--dark')).toBe(false);
+    expect(section.querySelector('[data-stamp], img')).toBeNull();
+    expect(source).not.toMatch(/paper-black|stamp-frame|#000|background:/);
+    expect(source).not.toMatch(/drop-shadow|box-shadow/);
   });
 
-  it('holds only the stamps and the greeting: no title and no signature', () => {
+  it('holds only the greeting: no title and no signature', () => {
     const section = mountSection('GreetingCard.html');
+    const note = query('.greeting__note');
 
+    expect(section.children).toHaveLength(1);
+    expect(section.firstElementChild).toBe(note);
+    expect(note.classList.contains('prose')).toBe(true);
     expect(section.querySelector('.section-title')).toBeNull();
     expect(section.querySelector('[data-signature]')).toBeNull();
     expect(section.textContent).not.toContain('드림');
-    expect(section.lastElementChild).toBe(query('.greeting__note'));
   });
 });
 

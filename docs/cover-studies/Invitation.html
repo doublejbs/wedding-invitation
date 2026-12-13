@@ -683,92 +683,11 @@
     display: block;
   }
 
-  /* Greeting: the one section on black (the user's request), no title. One postage stamp, the stamp paper
-     the user supplied with two colour photos set in it one above the other (the same two photos and framing as
-     the printed invitation cover: photo-12 on top, photo-04 below), then the greeting in paper-coloured type.
-     Every rule sits under .greeting so the black and the light type stay in this section of the merged page. */
-
-  /* Full width black: the column stays 440px like every section (the padding grows on wide screens), but the
-     black runs edge to edge, so on a desktop it reads as a band across the paper page, not a black card.
-     Its top and bottom edges are plain straight cuts against the paper sections above and below. */
+  /* Greeting: no title, the greeting alone on the page paper (the user's request, 2026-12-13: the black band
+     with the stamp felt out of place once the closing's black band was gone). Nothing is painted, so the page's
+     paper grain runs straight through; the ink type is the kit's .prose. */
   .greeting {
-    max-width: none;
-    padding-left: max(24px, env(safe-area-inset-left, 0px), calc(50% - 196px));
-    padding-right: max(24px, env(safe-area-inset-right, 0px), calc(50% - 196px));
     padding-block: 56px 60px;
-    /* The same stamp-paper grain as the rest of the page, made black (textures/paper-black.png: a seamless
-       400px tile shown at 200px). Plain black shows until it loads. */
-    background: #000 url("textures/paper-black.png") 0 0 / 200px 200px repeat;
-    color: var(--paper);
-  }
-
-  /* The stamp: about a quarter of the screen (100px at 390px). Sized by its aspect ratio before the images arrive.
-     textures/stamp-frame.png is 595 x 860, cropped to the paper (teeth included), transparent outside the cut. */
-  .greeting__stamp {
-    position: relative;
-    width: clamp(86px, 25.6vw, 112px);
-    aspect-ratio: 595 / 860;
-    margin: 0 auto;
-  }
-
-  .greeting__frame {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
-  /* The photo window: 62px in from every edge of the 595 x 860 paper (the teeth reach 18-19px in, so about
-     43px of white paper, 7% of the width, shows past the deepest hole), split into two equal cells stacked one
-     above the other, as on the printed invitation cover: 471 x 361 each, with a 14px strip of paper (2.4% of the
-     width, much narrower than the outer margin) between them. Paper px: top cell y 62-423, bottom cell y 437-798.
-     All in %, so it holds at every size: top/height are % of the stamp's height, left/width % of its width. */
-  .greeting__cell {
-    position: absolute;
-    left: 10.420%;
-    display: block;
-    width: 79.160%;
-    height: 41.977%;
-    overflow: hidden;
-  }
-
-  .greeting__cell--top {
-    top: 7.209%;
-  }
-
-  .greeting__cell--bottom {
-    top: 50.814%;
-  }
-
-  /* Each photo (1600 x 1066) is cropped to the cover's framing: scaled by its width (% of the cell, so % of the
-     paper width) and shifted by left/top (% of the cell's width/height). Height follows the photo's own ratio.
-     The crop is 1.305:1, the cell's ratio, so the photo always fills the cell exactly. */
-  .greeting__photo {
-    position: absolute;
-    display: block;
-    max-width: none;
-    height: auto;
-    object-fit: cover;
-  }
-
-  /* photo-12, source x 520-1060, y 294-708: the groom's cheek against the laughing bride's, heads to collars,
-     a little backlit sky above. */
-  .greeting__cell--top .greeting__photo {
-    top: -71.033%;
-    left: -96.296%;
-    width: 296.296%;
-  }
-
-  /* photo-04, source x 510-1090, y 430-874: side by side under the blue sky, heads to the bouquet, the bride
-     looking up at the groom. */
-  .greeting__cell--bottom .greeting__photo {
-    top: -96.729%;
-    left: -87.931%;
-    width: 275.862%;
-  }
-
-  .greeting__note {
-    margin-top: 52px;
-    color: var(--paper);
   }
 
   /* Families: right after the greeting. The two families stand side by side (groom left, bride right), each a
@@ -1570,17 +1489,7 @@
   </div>
 </section>
 
-<section class="section greeting" data-tone="dark" aria-label="인사말">
-  <div class="greeting__stamp" data-stamp>
-    <img class="greeting__frame" src="textures/stamp-frame.png" width="595" height="860" loading="lazy" decoding="async" alt="">
-    <span class="greeting__cell greeting__cell--top">
-      <img class="greeting__photo" src="photos/photo-12.jpg" width="1600" height="1066" loading="lazy" decoding="async" alt="웃는 신부의 볼에 얼굴을 댄 신랑">
-    </span>
-    <span class="greeting__cell greeting__cell--bottom">
-      <img class="greeting__photo" src="photos/photo-04.jpg" width="1600" height="1066" loading="lazy" decoding="async" alt="나란히 서서 신랑을 올려다보는 신부">
-    </span>
-  </div>
-
+<section class="section greeting" aria-label="인사말">
   <p class="prose greeting__note">
     겨울 끝자락에 만난 두 사람이<br>
     봄을 몇 번이나 함께 맞았습니다.<br>
