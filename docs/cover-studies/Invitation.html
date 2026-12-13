@@ -1173,6 +1173,19 @@
     border: 1px solid var(--ink);
   }
 
+  /* Shuttle pin: the parking pin sits about the same height a short way east, so this pill hangs below its spot
+     with the tail pointing up, and the two pills part instead of overlapping. */
+  .directions__pin--below {
+    transform: translate(-50%, 6px);
+  }
+
+  .directions__pin--below::after {
+    top: auto;
+    bottom: 100%;
+    border-top: 0;
+    border-bottom: 6px solid var(--ink);
+  }
+
   /* One line that copies itself. 복사했어요 is shorter and stays on the same line, so nothing below moves. */
   .directions__address {
     margin: 2px 0 0;
@@ -3552,12 +3565,13 @@
     const NAVER_MAP_SCRIPT_URL = 'https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=' + NAVER_MAP_CLIENT_ID;
     const VENUE_POSITION = { lat: 37.4826902, lng: 127.0943672 };
     const VENUE_NAME = '식물관PH';
-    // Shuttle stop in front of Sindonga Apartment, west of Suseo Station exit 1 (estimated from the user's map capture).
-    const SHUTTLE_POSITION = { lat: 37.48719, lng: 127.10051 };
+    // Shuttle stop in front of Sindonga Apartment, west of Suseo Station exit 1 (estimated from the user's map capture,
+    // then about 100 m further west at their request).
+    const SHUTTLE_POSITION = { lat: 37.48719, lng: 127.09941 };
     const SHUTTLE_NAME = '셔틀버스 탑승';
-    // Parking at the Gangnam Suseo Station meeting square, about 110 m south-west of the stop (estimated from the
-    // couple's marked map capture, scaled against the venue and shuttle pins on the live map).
-    const PARKING_POSITION = { lat: 37.4864, lng: 127.0997 };
+    // Parking beside the Suin-Bundang line's Suseo Station, by the tracks (estimated from the couple's marked map
+    // capture, scaled against the venue and parking pins on the live map).
+    const PARKING_POSITION = { lat: 37.4874, lng: 127.1011 };
     const PARKING_NAME = '주차장';
     // Suseo Station near the middle (the couple's request; estimated position), one step closer than the first zoom 14.
     // Nudged about 300 m south-west of the station (two 150 m steps) so the map content sits up and to the right.
@@ -3621,7 +3635,11 @@
       };
 
       addPin(position, VENUE_NAME, 'directions__pin');
-      addPin(new maps.LatLng(SHUTTLE_POSITION.lat, SHUTTLE_POSITION.lng), SHUTTLE_NAME, 'directions__pin directions__pin--line');
+      addPin(
+        new maps.LatLng(SHUTTLE_POSITION.lat, SHUTTLE_POSITION.lng),
+        SHUTTLE_NAME,
+        'directions__pin directions__pin--line directions__pin--below',
+      );
       addPin(new maps.LatLng(PARKING_POSITION.lat, PARKING_POSITION.lng), PARKING_NAME, 'directions__pin directions__pin--line');
     };
 
