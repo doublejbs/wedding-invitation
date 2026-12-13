@@ -16,8 +16,8 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ILLUSTRATIONS_DIR = join(ROOT, 'docs', 'cover-studies', 'illustrations');
 const SOURCE_PAGE = join(ILLUSTRATIONS_DIR, 'Illustrations.html');
 
-// docs/SectionsSpec.md 3: ceremony, directions, gift, RSVP (top) and RSVP (bottom).
-const NAMES = ['arch', 'greenhouse', 'envelope', 'reply-card', 'chairs'];
+// docs/SectionsSpec.md 3: ceremony, directions and gift.
+const NAMES = ['arch', 'greenhouse', 'envelope'];
 
 const CANVAS_WIDTH = 240;
 const CANVAS_HEIGHT = 150;

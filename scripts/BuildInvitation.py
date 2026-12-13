@@ -87,7 +87,6 @@ SECTIONS = [
     Section('CeremonyInfo.html', '예식 안내'),
     Section('Directions.html', '오시는 길'),
     Section('GiftAccounts.html', '마음 전하실 곳'),
-    Section('Rsvp.html', '참석 여부'),
     Section('Closing.html', '마무리'),
 ]
 

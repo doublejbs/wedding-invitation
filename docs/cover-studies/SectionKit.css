@@ -65,7 +65,7 @@ body {
 
 /* Black paper, as under the greeting: the colour runs edge to edge, the column stays 440px.
    Ink turns to paper, soft to a light grey, the crayon underline to paper, and pills to paper with ink letters.
-   Only the underline is redrawn for dark paper, so toggles, choices and fields must not be used here. */
+   Only the underline is redrawn for dark paper, so toggles must not be used here. */
 .section--dark {
   --ink: var(--paper);
   --soft: #b9b9b4;
@@ -192,7 +192,7 @@ body {
   background-image: var(--crayon-underline-bloom);
 }
 
-/* A toggle word: underlined while folded, circled while open (same mark as a chosen .choice). */
+/* A toggle word: underlined while folded, circled while open. */
 .crayon-toggle {
   padding-inline: 14px;
 }
@@ -211,99 +211,8 @@ body {
   background-position: center, left 0 bottom -6px;
 }
 
-/* One option: <label class="choice"><input type="radio"><span class="choice__text">word</span></label>.
-   The radio stays in the accessibility tree and keyboard order, only visually hidden. */
-.choice {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.choice input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  opacity: 0;
-}
-
-/* Unchosen words carry the pencil underline like a folded .crayon-toggle, so they read as tappable;
-   the chosen word trades it for the circle. Keyboard focus turns the underline red. */
-.choice__text {
-  display: inline-block;
-  padding: 7px 14px;
-  line-height: 1.5;
-  background-image: var(--crayon-underline);
-  background-repeat: no-repeat;
-  background-origin: content-box;
-  background-size: 100% 7px;
-  background-position: left 0 bottom -5px;
-}
-
-.choice input:focus-visible + .choice__text {
-  background-image: var(--crayon-underline-bloom);
-}
-
-.choice input:checked + .choice__text {
-  background-image: var(--crayon-circle);
-  background-origin: padding-box;
-  background-size: 100% 100%;
-  background-position: center;
-}
-
-.choice input:checked:focus-visible + .choice__text {
-  background-image: var(--crayon-circle), var(--crayon-underline-bloom);
-  background-origin: padding-box, content-box;
-  background-size: 100% 100%, 100% 7px;
-  background-position: center, left 0 bottom -5px;
-}
-
-/* One-line input: no box, only a crayon line to write on. 16px or more keeps iOS from zooming. */
-.field {
-  appearance: none;
-  -webkit-appearance: none;
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 44px;
-  margin: 0;
-  padding: 10px 2px 12px;
-  border: 0;
-  border-radius: 0;
-  outline: none;
-  color: var(--ink);
-  font: inherit;
-  font-size: max(16px, 1em);
-  letter-spacing: inherit;
-  background-color: transparent;
-  background-image: var(--crayon-underline);
-  background-repeat: no-repeat;
-  background-size: 100% 7px;
-  background-position: left 0 bottom 3px;
-}
-
-.field::placeholder {
-  color: var(--soft);
-  opacity: 0.7;
-}
-
-.field:focus-visible {
-  background-image: var(--crayon-underline-ink);
-}
-
-.field[aria-invalid='true'] {
-  background-image: var(--crayon-underline-bloom);
-}
-
 /* Section illustrations (docs/SectionsSpec.md 3): small pictures in the cover greenhouse's hand, centred above a
-   section's first line with 24px between. The RSVP section also ends with one, 40px under the form. */
+   section's first line with 24px between. */
 .section-art {
   display: block;
   width: 192px;
@@ -311,11 +220,7 @@ body {
   margin: 0 auto 24px;
 }
 
-.section-art--end {
-  margin: 40px auto 0;
-}
-
-/* Detail sections: directions, gift and RSVP follow the ceremony (docs/SectionsSpec.md 1-1): one centred
+/* Detail sections: directions and gift follow the ceremony (docs/SectionsSpec.md 1-1): one centred
    column under one Korean title, 15px lines, 12px soft labels. The closing (stamp, no title)
    only borrows the prose and spacing. */
 .section--detail {

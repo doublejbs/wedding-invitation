@@ -174,9 +174,3 @@ for name in SHARE_FILES:
     shutil.copy(SHARE / name, SITE / name)
 
 print(f'site/{" + site/".join(documents)} + {len(used)} photos + {len(textures)} textures + {len(illustrations)} illustrations + {len(fonts)} fonts + {len(SHARE_FILES)} share files')
-
-# An empty endpoint means the RSVP form only says it is a preview; guests would see that sentence.
-endpoint = re.search(r"const RSVP_ENDPOINT = '([^']*)';", documents['index.html'])
-
-if endpoint is None or not endpoint.group(1).strip():
-    print("경고: Rsvp.html의 RSVP_ENDPOINT가 비어 있습니다. 이대로 배포하면 하객이 보내기를 눌러도 저장되지 않고 '시안이라 아직 저장되지는 않아요.'가 보입니다.")

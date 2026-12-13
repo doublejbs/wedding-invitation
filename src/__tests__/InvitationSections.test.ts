@@ -19,11 +19,11 @@ const ORIGINAL_CLIPBOARD = Object.getOwnPropertyDescriptor(navigator, 'clipboard
 
 const COPY_FEEDBACK_MS = 2000;
 
-const SECTION_ORDER = ['커버', '인사말', '두 사람', '사진', '예식 안내', '오시는 길', '마음 전하실 곳', '참석 여부', '마무리'];
+const SECTION_ORDER = ['커버', '인사말', '두 사람', '사진', '예식 안내', '오시는 길', '마음 전하실 곳', '마무리'];
 
-const TITLED_SECTIONS = ['오시는 길', '마음 전하실 곳', '참석 여부'];
+const TITLED_SECTIONS = ['오시는 길', '마음 전하실 곳'];
 
-const CENTRED_SECTIONS = ['오시는 길', '마음 전하실 곳', '참석 여부', '마무리'];
+const CENTRED_SECTIONS = ['오시는 길', '마음 전하실 곳', '마무리'];
 
 const DARK_SECTIONS = ['인사말', '마무리'];
 
@@ -198,10 +198,8 @@ describe('Invitation.html (built)', () => {
     expect(kit).toMatch(/\n\.pill:disabled \{[^}]*opacity: 0\.35;/);
     expect(kit.indexOf('\n.pill--line {')).toBeGreaterThan(kit.indexOf('\n.pill {'));
     expect(kit).toMatch(/\n\.section--dark \{[^}]*--pill-text: #161616;/);
-    expect(readStudy('Rsvp.html')).toMatch(/\.rsvp \.rsvp__error \{[^}]*color: var\(--bloom\);/);
     expect(readStudy('Closing.html')).toMatch(/\.closing__share \{[^}]*flex-direction: column;[^}]*align-items: center;/);
     expect(readClasses('a[data-add-calendar]')).toEqual(['pill']);
-    expect(readClasses('.rsvp button[type="submit"]')).toEqual(['pill']);
     expect(readClasses('button[data-share]')).toEqual(['pill']);
     expect(readClasses('button[data-copy-url]')).toEqual(['pill pill--line']);
     expect(readClasses('a[data-map]')).toEqual(['pill pill--line', 'pill pill--line', 'pill pill--line']);
@@ -303,7 +301,7 @@ describe('site/ (deploy build)', () => {
     const page = readFileSync(resolve(SITE_DIR, 'index.html'), 'utf-8');
     const names = [...new Set([...page.matchAll(/illustrations\/([\w-]+\.png)/g)].map((match) => match[1]))];
 
-    expect(names.sort()).toEqual(['arch.png', 'chairs.png', 'envelope.png', 'greenhouse.png', 'reply-card.png']);
+    expect(names.sort()).toEqual(['arch.png', 'envelope.png', 'greenhouse.png']);
     names.forEach((name) => {
       expect(existsSync(resolve(SITE_DIR, 'illustrations', name)), name).toBe(true);
     });
@@ -1001,7 +999,6 @@ describe('section illustrations', () => {
     ['CeremonyInfo.html', 'arch', '.ceremony__when'],
     ['Directions.html', 'greenhouse', '.section-title'],
     ['GiftAccounts.html', 'envelope', '.section-title'],
-    ['Rsvp.html', 'reply-card', '.section-title'],
   ];
 
   it.each(OPENING_ART)('%s opens with the %s drawing right above its first line', (file, name, firstLine) => {
@@ -1016,21 +1013,8 @@ describe('section illustrations', () => {
     expect(existsSync(resolve(STUDIES_DIR, 'illustrations', `${name}.png`))).toBe(true);
   });
 
-  it('ends the RSVP section with the two chairs, outside the form so they stay after sending', () => {
-    const section = mountSection('Rsvp.html');
-    const chairs = section.querySelector('img.section-art--end');
-
-    expect(chairs?.getAttribute('src')).toBe('illustrations/chairs.png');
-    expect(chairs?.closest('form')).toBeNull();
-    expect(section.lastElementChild).toBe(chairs);
-    expect(existsSync(resolve(STUDIES_DIR, 'illustrations', 'chairs.png'))).toBe(true);
-  });
-
-  it('keeps 24px between a drawing and the line under it, and 40px above the closing chairs', () => {
-    const kit = readStudy('SectionKit.css');
-
-    expect(kit).toMatch(/\.section-art \{[^}]*width: 192px;[^}]*height: 120px;[^}]*margin: 0 auto 24px;/);
-    expect(kit).toMatch(/\.section-art--end \{[^}]*margin: 40px auto 0;/);
+  it('keeps 24px between a drawing and the line under it', () => {
+    expect(readStudy('SectionKit.css')).toMatch(/\.section-art \{[^}]*width: 192px;[^}]*height: 120px;[^}]*margin: 0 auto 24px;/);
   });
 
   it('is drawn only in the detail sections, not in the greeting, families, photos or closing', () => {
@@ -1211,10 +1195,18 @@ describe('Directions.html', () => {
         ) {}
       }
 
+      class Point {
+        constructor(
+          public x: number,
+          public y: number,
+        ) {}
+      }
+
       const Map = vi.fn();
       const Marker = vi.fn();
       const maps = {
         LatLng,
+        Point,
         Map,
         Marker,
         Position: { TOP_RIGHT: 'TOP_RIGHT' },
@@ -1304,6 +1296,32 @@ describe('Directions.html', () => {
       expect(marker.position).toMatchObject(VENUE);
       expect(marker.map).toBe(maps.Map.mock.instances[0]);
       expect((box as HTMLElement).hidden).toBe(false);
+    });
+
+    it('labels the pin with the venue name, its tail tip on the venue', () => {
+      vi.stubGlobal('IntersectionObserver', undefined);
+
+      mountSection('Directions.html');
+
+      const maps = stubNaverMaps();
+
+      findMapScripts()[0].dispatchEvent(new Event('load'));
+
+      const [marker] = maps.Marker.mock.calls[0];
+      const content = marker.icon?.content;
+
+      expect(content).toBeInstanceOf(HTMLElement);
+      expect(content.textContent.trim()).toBe('식물관PH');
+      expect(content.querySelector('script, img')).toBeNull();
+      expect(marker.icon.anchor).toBeInstanceOf(maps.Point);
+    });
+
+    it('draws the pin label as an ink pill with a small tail', () => {
+      const source = readStudy('Directions.html');
+
+      expect(source).toMatch(/\.directions__pin \{[^}]*background: var\(--ink\);[^}]*border-radius: 999px;/);
+      expect(source).toMatch(/\.directions__pin \{[^}]*font-size: 13px;/);
+      expect(source).toMatch(/\.directions__pin::after \{/);
     });
 
     it('hides the map box when the script loads without naver.maps', () => {
@@ -1406,101 +1424,41 @@ describe('GiftAccounts.html', () => {
   });
 });
 
-describe('Rsvp.html', () => {
-  const choose = (name: string, value: string) => {
-    const radio = query<HTMLInputElement>(`input[type="radio"][name="${name}"][value="${value}"]`);
-
-    radio.click();
-  };
-
-  const submit = async () => {
-    const form = query<HTMLFormElement>('form[data-rsvp]');
-
-    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-    await flushPromises();
-  };
-
-  it('asks for head count and meal only from guests who attend', () => {
-    mountSection('Rsvp.html');
-
-    const attendingOnly = query('[data-when-attending]');
-
-    expect(attendingOnly.hidden).toBe(true);
-
-    choose('attendance', 'attend');
-
-    expect(attendingOnly.hidden).toBe(false);
-
-    choose('attendance', 'absent');
-
-    expect(attendingOnly.hidden).toBe(true);
+describe('RSVP section removed (docs/SectionsSpec.md 2-6)', () => {
+  it('has no RSVP section file and no Google Sheets script', () => {
+    expect(existsSync(resolve(STUDIES_DIR, 'Rsvp.html'))).toBe(false);
+    expect(existsSync(resolve(process.cwd(), 'scripts/RsvpSheet.gs'))).toBe(false);
   });
 
-  it('steps the head count between 1 and 9', () => {
-    mountSection('Rsvp.html');
-    choose('attendance', 'attend');
-
-    const value = query('[data-guests-value]');
-    const minus = query<HTMLButtonElement>('button[data-guests-minus]');
-    const plus = query<HTMLButtonElement>('button[data-guests-plus]');
-
-    expect(value.textContent?.trim()).toBe('1');
-
-    minus.click();
-
-    expect(value.textContent?.trim()).toBe('1');
-
-    for (let step = 0; step < 12; step += 1) {
-      plus.click();
-    }
-
-    expect(value.textContent?.trim()).toBe('9');
+  it('drops the drawings only the RSVP section used, from the files and from the drawing script', () => {
+    ['reply-card', 'chairs'].forEach((name) => {
+      expect(existsSync(resolve(STUDIES_DIR, 'illustrations', `${name}.png`)), name).toBe(false);
+      expect(readFileSync(resolve(process.cwd(), 'scripts/BuildIllustrations.mjs'), 'utf-8'), name).not.toContain(`'${name}'`);
+      expect(readStudy('illustrations/Illustrations.html'), name).not.toContain(name);
+    });
   });
 
-  it('marks the name line instead of sending when the name is empty', async () => {
-    mountSection('Rsvp.html');
-    choose('side', 'groom');
-    choose('attendance', 'absent');
-    await submit();
+  it('keeps no choice, field or end-drawing styles in the kit', () => {
+    const kit = readStudy('SectionKit.css');
 
-    expect(query<HTMLInputElement>('input[name="name"]').getAttribute('aria-invalid')).toBe('true');
-    expect(query('[data-rsvp-result]').hidden).toBe(true);
+    expect(kit).not.toMatch(/\n\.choice[\s.{:]/);
+    expect(kit).not.toMatch(/\n\.field[\s.{:[]/);
+    expect(kit).not.toContain('.section-art--end');
   });
 
-  it('replaces the form with one sentence after sending, without a network call while no endpoint is set', async () => {
-    const fetchSpy = vi.fn();
+  it('leaves no RSVP trace in the kit, the build scripts or the built page', () => {
+    execFileSync('python3', [BUILD_SCRIPT], { cwd: STUDIES_DIR });
 
-    vi.stubGlobal('fetch', fetchSpy);
-    mountSection('Rsvp.html');
-    choose('side', 'bride');
-    choose('attendance', 'attend');
-    choose('meal', 'yes');
-    query<HTMLInputElement>('input[name="name"]').value = '홍길동';
-    await submit();
-
-    const result = query('[data-rsvp-result]');
-
-    expect(result.hidden).toBe(false);
-    expect(result.textContent?.trim()).not.toBe('');
-    expect(query<HTMLFormElement>('form[data-rsvp]').hidden).toBe(true);
-    expect(fetchSpy).not.toHaveBeenCalled();
-  });
-
-  it('does not send when an attending guest has not chosen the meal', async () => {
-    const fetchSpy = vi.fn();
-
-    vi.stubGlobal('fetch', fetchSpy);
-    mountSection('Rsvp.html');
-    choose('side', 'groom');
-    choose('attendance', 'attend');
-    query<HTMLInputElement>('input[name="name"]').value = '홍길동';
-    await submit();
-
-    expect(query('[data-rsvp-result]').hidden).toBe(true);
-    expect(query<HTMLFormElement>('form[data-rsvp]').hidden).toBe(false);
-    expect(query('[data-rsvp-row="meal"]').hasAttribute('data-missing')).toBe(true);
-    expect(query('[data-rsvp-hint]').textContent).toContain('식사');
-    expect(fetchSpy).not.toHaveBeenCalled();
+    [
+      readStudy('SectionKit.css'),
+      readStudy('SectionKit.js'),
+      readStudy('Invitation.html'),
+      readFileSync(BUILD_SCRIPT, 'utf-8'),
+      readFileSync(resolve(process.cwd(), 'scripts/BuildSite.py'), 'utf-8'),
+    ].forEach((source) => {
+      expect(source).not.toMatch(/rsvp/i);
+      expect(source).not.toContain('참석 여부');
+    });
   });
 });
 
@@ -1617,13 +1575,6 @@ describe('guest name links (?to=)', () => {
     expect(query('h1.title').classList.contains('title--guest')).toBe(false);
     expect(query('h1.title').getAttribute('aria-label')).toBe('WEDDING INVITATION, Seo Jinyong and Jang Harim');
     expect(document.head.querySelector('link[data-guest-font]')).toBeNull();
-  });
-
-  it('fills the RSVP name with the guest name, as plain text', () => {
-    visit('?to=' + encodeURIComponent('<b>민지</b>'));
-    mountSection('Rsvp.html');
-
-    expect(query<HTMLInputElement>('#rsvp-name').value).toBe('<b>민지</b>');
   });
 
   it('copies the closing address without the guest name', async () => {

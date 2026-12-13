@@ -8,7 +8,7 @@
   const COPIED_MS = 1600;
   const root = document.documentElement;
 
-  // Guest links (docs/SectionsSpec.md 2-0): ?to=<name> puts the guest's name on the cover and in the RSVP form.
+  // Guest links (docs/SectionsSpec.md 2-0): ?to=<name> puts the guest's name on the cover.
   // Read on each call, so it always matches the address bar. Defined before the run-once check below, so the
   // cover and the sections can rely on it whichever script reaches it first.
   const GUEST_PARAM = 'to';
