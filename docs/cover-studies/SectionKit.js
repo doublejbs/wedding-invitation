@@ -8,28 +8,57 @@
   const COPIED_MS = 1600;
   const root = document.documentElement;
 
-  // Guest links (docs/SectionsSpec.md 2-0): ?to=<name> puts the guest's name on the cover.
-  // Read on each call, so it always matches the address bar. Defined before the run-once check below, so the
-  // cover and the sections can rely on it whichever script reaches it first.
-  const GUEST_PARAM = 'to';
+  // Guest links (docs/SectionsSpec.md 2-0): ?k=<key> looks the guest's name up in guests.json (key → name), so the
+  // name itself never sits in the address. Read on each call, so it always matches the address bar. Defined before
+  // the run-once check below, so the cover and the sections can rely on it whichever script reaches it first.
+  const GUEST_KEY_PARAM = 'k';
+  const GUESTS_URL = 'guests.json';
+  const GUEST_KEY_PATTERN = /^[a-z0-9]{4,16}$/;
   const GUEST_NAME_MAX_LETTERS = 12;
 
-  const getGuestName = () => {
-    const raw = new URLSearchParams(window.location.search).get(GUEST_PARAM) ?? '';
-    const name = raw.trim().replace(/\s+/g, ' ');
+  const normalizeGuestName = (raw) => {
+    const name = typeof raw === 'string' ? raw.trim().replace(/\s+/g, ' ') : '';
 
     return Array.from(name).slice(0, GUEST_NAME_MAX_LETTERS).join('');
   };
 
-  // The address to pass on: without the guest's name, so a forwarded link does not greet someone else by it.
+  // Resolves to the guest's name, or '' with no key, an unknown key, or no guests.json (e.g. offline).
+  const loadGuestName = async () => {
+    const key = (new URLSearchParams(window.location.search).get(GUEST_KEY_PARAM) ?? '').trim().toLowerCase();
+
+    if (!GUEST_KEY_PATTERN.test(key)) {
+      return '';
+    }
+
+    try {
+      const response = await fetch(GUESTS_URL);
+
+      if (!response.ok) {
+        return '';
+      }
+
+      const guests = await response.json();
+
+      // Own keys only, so a key like "constructor" never reads something off the prototype.
+      if (!guests || typeof guests !== 'object' || !Object.prototype.hasOwnProperty.call(guests, key)) {
+        return '';
+      }
+
+      return normalizeGuestName(guests[key]);
+    } catch {
+      return '';
+    }
+  };
+
+  // The address to pass on: without the guest's key, so a forwarded link does not greet someone else by name.
   const getShareUrl = () => {
     const url = new URL(window.location.href);
-    url.searchParams.delete(GUEST_PARAM);
+    url.searchParams.delete(GUEST_KEY_PARAM);
 
     return url.href;
   };
 
-  window.InvitationKit = { getGuestName, getShareUrl };
+  window.InvitationKit = { loadGuestName, getShareUrl };
 
   if (root.dataset[KIT_FLAG] === 'ready') {
     return;

@@ -214,7 +214,7 @@
     white-space: nowrap;
   }
 
-  /* Guest links (?to=<name>, docs/SectionsSpec.md 2-0): "for <name>" handwritten in the rings' gold, "for" grazing the
+  /* Guest links (?k=<key>, docs/SectionsSpec.md 2-0): "for <name>" handwritten in the rings' gold, "for" grazing the
      lower edge of the title's last letters (ON, 1.9em from its end) and the name running on into the right margin,
      tilted like a note added by hand. The script pulls a long note back in so it never leaves the screen.
      The Korean handwriting runs small, so the name is set larger than "for". */
@@ -1720,11 +1720,12 @@
 
 <script>
   // Guest links (docs/SectionsSpec.md 2-0): "for <name>" beside the title, with its script fonts loaded only then.
-  (() => {
+  // The name comes from guests.json by the link's key, so it appears a moment after the cover.
+  (async () => {
     const GUEST_FONTS_URL = 'https://fonts.googleapis.com/css2?family=Homemade+Apple&display=swap';
     const note = document.querySelector('[data-guest-note]');
     const title = note?.closest('h1');
-    const name = window.InvitationKit?.getGuestName() ?? '';
+    const name = (await window.InvitationKit?.loadGuestName()) ?? '';
 
     if (!note || !title || !name) {
       return;
