@@ -119,8 +119,8 @@
     display: flex;
     flex-direction: column;
     position: relative;
-    /* A guest's handwritten note may run past the card edge before the script pulls it in; clip (not hidden)
-       keeps it from widening the page without making the card a scroll box. */
+    /* Safety net: anything running past the card edge (e.g. a very long guest name on a narrow phone) is clipped
+       rather than widening the page; clip (not hidden) keeps the card from becoming a scroll box. */
     overflow-x: clip;
   }
 
@@ -214,43 +214,36 @@
     white-space: nowrap;
   }
 
-  /* Guest links (?k=<key>, docs/SectionsSpec.md 2-0): "for <name>" handwritten in the rings' gold, "for" grazing the
-     lower edge of the title's last letters (ON, 1.9em from its end) and the name running on into the right margin,
-     tilted like a note added by hand. The script pulls a long note back in so it never leaves the screen.
-     The Korean handwriting runs small, so the name is set larger than "for". */
+  /* Guest links (?k=<key>, docs/SectionsSpec.md 2-0): two short lines centred under the title, all in ink:
+     "for" in a script hand, and under it the name in the title's own typeface, light (Archivo; Korean in Noto Sans KR,
+     both at 300, fetched with the script font). The name never breaks inside itself. */
   .title__for {
-    position: absolute;
-    top: 24%;
-    left: calc(100% - 1.9em);
-    color: #a8843a;
+    display: block;
+    margin-top: 0.75em;
+    color: var(--ink);
     font-family: 'Homemade Apple', cursive;
-    font-size: 0.96em;
+    font-size: 0.6em;
     font-weight: 400;
     letter-spacing: 0;
-    line-height: 1;
-    white-space: nowrap;
-    transform: rotate(-6deg);
-    transform-origin: left center;
+    line-height: 1.3;
+    text-align: center;
+    white-space: normal;
     pointer-events: none;
   }
 
-  /* The guest's name in Nanum YeoReumGeurSsi (bundled, see fonts/README.md). Its strokes are thin next to "for",
-     so they are drawn over once more in the same colour. Declared here but only downloaded when a name shows. */
-  @font-face {
-    font-family: 'Nanum YeoReumGeurSsi';
-    src: url('fonts/NanumYeoReumGeurSsi-ksx1001.woff2') format('woff2');
-    font-display: swap;
-  }
-
   .title__for-name {
-    font-family: 'Nanum YeoReumGeurSsi', cursive;
-    font-size: 1.95em;
-    -webkit-text-stroke: 0.9px currentColor;
+    display: block;
+    margin-top: 0.7em;
+    font-family: 'Archivo', var(--korean);
+    font-weight: 300;
+    font-size: 1.25em;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
   }
 
-  /* With a guest note, the names row moves down so the handwriting never runs into it. */
+  /* With a guest line, the names row keeps a little more room below it. */
   .title--guest .title__names {
-    margin-top: 2.6em;
+    margin-top: 0.75em;
   }
 
   .title__for[hidden] {
@@ -1719,10 +1712,11 @@
 </script>
 
 <script>
-  // Guest links (docs/SectionsSpec.md 2-0): "for <name>" beside the title, with its script fonts loaded only then.
+  // Guest links (docs/SectionsSpec.md 2-0): "for <name>" under the title, with the script font for "for" and the light
+  // weight of the name's typefaces loaded only then.
   // The name comes from guests.json by the link's key, so it appears a moment after the cover.
   (async () => {
-    const GUEST_FONTS_URL = 'https://fonts.googleapis.com/css2?family=Homemade+Apple&display=swap';
+    const GUEST_FONTS_URL = 'https://fonts.googleapis.com/css2?family=Homemade+Apple&family=Archivo:wght@300&family=Noto+Sans+KR:wght@300&display=swap';
     const note = document.querySelector('[data-guest-note]');
     const title = note?.closest('h1');
     const name = (await window.InvitationKit?.loadGuestName()) ?? '';
@@ -1744,36 +1738,6 @@
     note.hidden = false;
     title.classList.add('title--guest');
 
-    // A long name runs past the cover's right edge: pull the note left by exactly the overflow (none for a short
-    // name). The edge is the cover card, not the window: on phones an overflowing note widens the window itself.
-    // The start matches .title__for's left.
-    const SCREEN_MARGIN_PX = 8;
-    const card = note.closest('.card') ?? document.documentElement;
-
-    const keepOnScreen = () => {
-      note.style.left = '';
-
-      const overflow = Math.ceil(note.getBoundingClientRect().right - (card.getBoundingClientRect().right - SCREEN_MARGIN_PX));
-
-      if (overflow > 0) {
-        note.style.left = `calc(100% - 1.9em - ${overflow}px)`;
-      }
-    };
-
-    // Measure again once the handwriting faces have really arrived: until then the fallback font sets the width.
-    const measureWithGuestFonts = () => {
-      if (!document.fonts) {
-        return;
-      }
-
-      Promise.all([document.fonts.load("1em 'Homemade Apple'", 'for'), document.fonts.load("1em 'Nanum YeoReumGeurSsi'", name)])
-        .then(keepOnScreen)
-        .catch(() => {});
-    };
-
-    keepOnScreen();
-    fonts.addEventListener('load', measureWithGuestFonts);
-    window.addEventListener('resize', keepOnScreen);
     title.setAttribute('aria-label', `${title.getAttribute('aria-label')}, for ${name}`);
   })();
 </script>

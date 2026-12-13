@@ -122,7 +122,7 @@ git config user.email "doublejbs@naver.com"
 
 ### 받는 사람 이름 링크 (`?k=키`)
 
-- 손님마다 `https://jinyongharim.com/?k=mj7k2a` 같은 링크를 보내면 커버에 손글씨 `for 이름`이 뜬다. 이름은 `docs/cover-studies/share/guests.json`(키→이름)에서 찾는다(`docs/SectionsSpec.md` 2-0).
+- 손님마다 `https://jinyongharim.com?k=mj7k2a` 같은 링크를 보내면 커버 제목 아래 가운데에 필기체 `for`와 그 아래 줄에 이름이 뜬다(모두 검정, 이름은 제목과 같은 글꼴의 가는체). 이름은 `docs/cover-studies/share/guests.json`(키→이름)에서 찾는다(`docs/SectionsSpec.md` 2-0).
 - 손님 추가: `python3 scripts/AddGuest.py 민지 "김민지 선배님"` → 링크가 출력되고 명단에 들어간다. 인자 없이 돌리면 전체 링크 목록. 커밋해서 main에 올리면 배포된다.
 - **저장소가 공개라 명단의 이름은 GitHub와 `/guests.json`에서 누구나 볼 수 있다**(사용자가 알고 고름, 2026-12-13).
 

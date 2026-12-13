@@ -5,7 +5,7 @@ Usage (from the project root):
   python3 scripts/AddGuest.py                       print every guest's link
 
 The list is docs/cover-studies/share/guests.json ({"<key>": "<name>"}), committed and copied to the site root by
-scripts/BuildSite.py; a link is https://jinyongharim.com/?k=<key>. The repository is public, so every name in the
+scripts/BuildSite.py; a link is https://jinyongharim.com?k=<key>. The repository is public, so every name in the
 list is public too. Names longer than 12 letters are cut on the cover. Push to main to deploy new guests.
 """
 import json
@@ -38,7 +38,7 @@ def make_key(taken: set[str]) -> str:
 
 
 def get_link(key: str) -> str:
-    return f'{SITE_URL}/?k={key}'
+    return f'{SITE_URL}?k={key}'
 
 
 def main() -> None:
