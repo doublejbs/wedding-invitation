@@ -1598,8 +1598,7 @@ describe('guest name links (?k=)', () => {
     const fontsHref = document.head.querySelector('link[data-guest-font]')?.getAttribute('href') ?? '';
 
     expect(fontsHref).toContain('Homemade+Apple');
-    expect(fontsHref).toContain('Archivo:wght@300');
-    expect(fontsHref).toContain('Noto+Sans+KR:wght@300');
+    expect(fontsHref).toContain('Archivo:wght@400');
   });
 
   it('centres the note under the title in ink: "for" in Homemade Apple, the name on its own line in the title typeface', () => {
@@ -1607,10 +1606,10 @@ describe('guest name links (?k=)', () => {
 
     expect(source).toMatch(/\.title__for \{[^}]*display: block;[^}]*color: var\(--ink\);[^}]*font-family: 'Homemade Apple', cursive;[^}]*text-align: center;/);
     expect(source).not.toMatch(/\.title__for \{[^}]*(position: absolute|transform:)/);
-    expect(source).toMatch(/\.title__for-name \{[^}]*display: block;[^}]*font-family: 'Archivo', var\(--korean\);[^}]*font-weight: 300;[^}]*white-space: nowrap;/);
+    expect(source).toMatch(/\.title__for-name \{[^}]*display: block;[^}]*font-family: 'Archivo', var\(--korean\);[^}]*font-weight: 400;[^}]*white-space: nowrap;/);
     expect(source).not.toContain('YeoReumGeurSsi');
     expect(existsSync(resolve(STUDIES_DIR, 'fonts'))).toBe(false);
-    expect(source).toMatch(/\.title--guest \.title__names \{[^}]*margin-top: 0\.75em;/);
+    expect(source).toMatch(/\.title--guest \.title__names \{[^}]*margin-top: 1\.6em;/);
   });
 
   it('leaves the cover as it was without a name', async () => {

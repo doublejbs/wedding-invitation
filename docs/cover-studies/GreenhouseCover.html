@@ -215,8 +215,8 @@
   }
 
   /* Guest links (?k=<key>, docs/SectionsSpec.md 2-0): two short lines centred under the title, all in ink:
-     "for" in a script hand, and under it the name in the title's own typeface, light (Archivo; Korean in Noto Sans KR,
-     both at 300, fetched with the script font). The name never breaks inside itself. */
+     "for" in a script hand, and under it the name in the title's own typeface at regular weight (Archivo 400, fetched
+     with the script font; Korean in Noto Sans KR 400, already on the page). The name never breaks inside itself. */
   .title__for {
     display: block;
     margin-top: 0.75em;
@@ -235,15 +235,15 @@
     display: block;
     margin-top: 0.7em;
     font-family: 'Archivo', var(--korean);
-    font-weight: 300;
+    font-weight: 400;
     font-size: 1.25em;
     letter-spacing: -0.02em;
     white-space: nowrap;
   }
 
-  /* With a guest line, the names row keeps a little more room below it. */
+  /* With a guest line, the names row sits well clear of it, so the title block and the couple read as two groups. */
   .title--guest .title__names {
-    margin-top: 0.75em;
+    margin-top: 1.6em;
   }
 
   .title__for[hidden] {
@@ -1712,11 +1712,11 @@
 </script>
 
 <script>
-  // Guest links (docs/SectionsSpec.md 2-0): "for <name>" under the title, with the script font for "for" and the light
-  // weight of the name's typefaces loaded only then.
+  // Guest links (docs/SectionsSpec.md 2-0): "for <name>" under the title, with the script font for "for" and Archivo's
+  // regular weight for a Latin name loaded only then.
   // The name comes from guests.json by the link's key, so it appears a moment after the cover.
   (async () => {
-    const GUEST_FONTS_URL = 'https://fonts.googleapis.com/css2?family=Homemade+Apple&family=Archivo:wght@300&family=Noto+Sans+KR:wght@300&display=swap';
+    const GUEST_FONTS_URL = 'https://fonts.googleapis.com/css2?family=Homemade+Apple&family=Archivo:wght@400&display=swap';
     const note = document.querySelector('[data-guest-note]');
     const title = note?.closest('h1');
     const name = (await window.InvitationKit?.loadGuestName()) ?? '';
