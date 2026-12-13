@@ -821,7 +821,7 @@ describe('GreetingCard.html', () => {
     expect(Number(hand.getAttribute('width'))).toBeGreaterThan(0);
     expect(Number(hand.getAttribute('height'))).toBeGreaterThan(0);
     expect(section.querySelector('.section-title, [data-signature], .prose')).toBeNull();
-    expect(readStudy('GreetingCard.html')).toMatch(/\.greeting__hand \{[^}]*width: min\(280px, 76vw\);/);  });
+    expect(readStudy('GreetingCard.html')).toMatch(/\.greeting__hand \{[^}]*width: min\(322px, 100%\);/);  });
 
   it('tilts the handwriting 1 degree to the left', () => {
     expect(readStudy('GreetingCard.html')).toMatch(/\.greeting__hand \{[^}]*transform: rotate\(-1deg\);/);
