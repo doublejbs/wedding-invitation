@@ -10,9 +10,12 @@
   /* Gift: laid out like the ceremony (tokens, title, toggles and copy words come from SectionKit.css).
      One sentence, then 신랑측 and 신부측 side by side on the centre axis; each opens its accounts below. */
 
-  /* No ATM at the venue: a second sentence under the first, 16px apart (SectionsSpec 2-5). */
+  /* No ATM at the venue: a small footnote at the end of the section, under both account panels (SectionsSpec 2-5). */
   .gift .gift__atm {
-    margin-top: 16px;
+    margin: 36px 0 0;
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--soft);
   }
 
   .gift__toggles {
@@ -89,9 +92,6 @@
 
   <p class="prose">참석이 어려우신 분들을 위해<br>계좌번호를 적어 둡니다.</p>
 
-  <!-- The venue has no ATM; the nearest one is in the next building (the couple's words, 2026-12-13). -->
-  <p class="prose gift__atm">식장에는 ATM이 없어요.<br>계좌로 보내 주시거나 바로 옆 건물<br>세븐일레븐 강남포레스트점 ATM(걸어서 1분)을<br>이용해 주세요.</p>
-
   <p class="gift__toggles">
     <button class="crayon-toggle" type="button" data-side-toggle="groom" aria-expanded="true" aria-controls="gift-groom-accounts">신랑측</button>
     <button class="crayon-toggle" type="button" data-side-toggle="bride" aria-expanded="true" aria-controls="gift-bride-accounts">신부측</button>
@@ -134,6 +134,9 @@
       </li>
     </ul>
   </div>
+
+  <!-- The venue has no ATM; the nearest one is in the next building (the couple's words, 2026-12-13). -->
+  <p class="gift__atm">※ 식장에는 ATM이 없어요. 바로 옆 건물<br>세븐일레븐 강남포레스트점 ATM(걸어서 1분)을 이용해 주세요.</p>
 </section>
 
 <script src="SectionKit.js"></script>
