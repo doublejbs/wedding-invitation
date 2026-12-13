@@ -5,7 +5,7 @@ Usage: cd docs/cover-studies && python3 ../../scripts/BuildInvitation.py
 
 Each section file is a standalone page: a <style>, one root element and its scripts.
 The shared kit (SectionKit.css / SectionKit.js) is inlined once, before every section's own code.
-To add a section, add one line to SECTIONS.
+To add a section, add one line to SECTIONS. Layers in front of the page (the envelope) go in OVERLAYS.
 """
 import pathlib
 import re
@@ -90,6 +90,14 @@ SECTIONS = [
     Section('SongRequest.html', '신청곡'),
     Section('Closing.html', '마무리'),
 ]
+
+# Layers in front of the page (fixed on top), placed after </main> so other scripts find the real cover first
+# (not sections: they are not part of the main order).
+# Their scripts run before the sections' scripts, so the cover can see the envelope is ready.
+OVERLAYS = [
+    Section('EnvelopeIntro.html', '청첩장 봉투', root_tag='div'),
+]
+
 
 def read_study(file_name: str) -> str:
     path = STUDIES_DIR / file_name
@@ -234,10 +242,11 @@ def drop_kit_mentions(text: str) -> str:
     return text.replace(KIT_CSS_FILE, KIT_FILE_MENTION).replace(KIT_JS_FILE, KIT_FILE_MENTION)
 
 
-def build_page(parts: list, fonts_link: str, kit_css: str, kit_js: str) -> str:
-    styles = [indent(kit_css)] + [part.style for part in parts]
+def build_page(parts: list, overlay_parts: list, fonts_link: str, kit_css: str, kit_js: str) -> str:
+    styles = [indent(kit_css)] + [part.style for part in parts + overlay_parts]
     markup = [part.markup for part in parts]
-    scripts = [indent(kit_js)] + [script for part in parts for script in part.scripts]
+    overlays = [part.markup for part in overlay_parts]
+    scripts = [indent(kit_js)] + [script for part in overlay_parts + parts for script in part.scripts]
 
     page = '\n'.join([
         build_head(fonts_link),
@@ -249,6 +258,7 @@ def build_page(parts: list, fonts_link: str, kit_css: str, kit_js: str) -> str:
         '\n\n'.join(markup),
         '</main>',
         '',
+        *[f'{overlay}\n' for overlay in overlays],
         '\n\n'.join(f'<script>\n{script}\n</script>' for script in scripts),
         '',
     ])
@@ -269,23 +279,25 @@ def check_page(page: str, sections: list, output_name: str) -> None:
     require(found == len(sections), output_name, f'{found} sections, expected {len(sections)}')
 
 
-def build_invitation(sections: list, output_file: pathlib.Path) -> None:
-    """One page from the given sections; the fonts link asks only for what these sections use."""
+def build_invitation(sections: list, output_file: pathlib.Path, overlays: list = ()) -> None:
+    """One page from the given sections, with the overlay layers after </main>; the fonts link asks only for what these use."""
     sources = [read_study(section.file_name) for section in sections]
+    overlay_sources = [read_study(overlay.file_name) for overlay in overlays]
     parts = [read_section(section, source) for section, source in zip(sections, sources)]
-    fonts_link = build_fonts_link(collect_font_weights(sources))
+    overlay_parts = [read_section(overlay, source) for overlay, source in zip(overlays, overlay_sources)]
+    fonts_link = build_fonts_link(collect_font_weights(sources + overlay_sources))
     kit_css = read_kit(KIT_CSS_FILE, KIT_CSS_MARKER)
     kit_js = read_kit(KIT_JS_FILE, KIT_JS_MARKER)
 
-    page = build_page(parts, fonts_link, kit_css, kit_js)
+    page = build_page(parts, list(overlay_parts), fonts_link, kit_css, kit_js)
     check_page(page, sections, output_file.name)
     output_file.write_text(page, encoding='utf-8')
 
-    print(f'{output_file.name}: {len(parts)} sections')
+    print(f'{output_file.name}: {len(parts)} sections + {len(overlay_parts)} overlay')
 
 
 def build() -> None:
-    build_invitation(SECTIONS, OUTPUT_FILE)
+    build_invitation(SECTIONS, OUTPUT_FILE, OVERLAYS)
 
 
 if __name__ == '__main__':
