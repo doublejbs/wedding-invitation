@@ -1294,9 +1294,9 @@ describe('Directions.html', () => {
       expect(options.center).toMatchObject({ lat: 37.48545, lng: 127.09915 });
       expect(options).toMatchObject({
         zoom: 15,
-        draggable: false,
+        draggable: true,
         scrollWheel: false,
-        pinchZoom: false,
+        pinchZoom: true,
         keyboardShortcuts: false,
         zoomControl: true,
       });
@@ -1364,7 +1364,7 @@ describe('Directions.html', () => {
       const content = marker.icon?.content;
 
       expect(marker.position).toMatchObject({ lat: 37.4874, lng: 127.1011 });
-      expect(content.textContent.trim()).toBe('주차장');
+      expect(content.textContent.trim()).toBe('수서역 공영주차장');
       expect(content.classList.contains('directions__pin--line')).toBe(true);
       expect(content.classList.contains('directions__pin--below')).toBe(false);
       expect(readStudy('Directions.html')).toMatch(/\.directions__pin--below \{[^}]*transform: translate\(-50%, 6px\);/);
