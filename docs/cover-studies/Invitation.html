@@ -1300,7 +1300,7 @@
   }
 
   /* Song request (docs/SectionsSpec.md 2-8): on white paper. A record drawing, the title, one sentence, then a
-     record sleeve to write on, like a request slip at a DJ booth: the cover's greenhouse, "Play our song", three
+     record sleeve to write on, like a request slip at a DJ booth: "Play our song" in hand lettering, three
      crayon lines (title, artist, sender) and one send pill. A black record peeks out from behind the sleeve and
      spins out while the song is being sent. Songs go to a Google Sheet; the ones sent so far hang below as small
      sleeves (title and artist only). */
@@ -1345,36 +1345,18 @@
     position: relative;
     box-sizing: border-box;
     width: var(--sleeve-w);
-    padding: 14px 24px 30px;
+    padding: 22px 24px 30px;
     background: #fbf8ef url("textures/paper.png") 0 0 / 200px 200px repeat;
     border: 1.5px solid #3a3a37;
     text-align: center;
   }
 
-  .songs__cover {
-    display: block;
-    width: 150px;
-    height: auto;
-    margin: 0 auto -6px;
-  }
-
   .songs__script {
-    margin: 0 0 6px;
+    margin: 0 0 10px;
     font-family: 'Homemade Apple', cursive;
-    font-size: 24px;
+    font-size: 28px;
     line-height: 1.6;
     color: var(--ink);
-  }
-
-  /* A sprig tucked into the sleeve's top right corner. */
-  .songs__sprig {
-    position: absolute;
-    top: -18px;
-    left: calc(var(--sleeve-w) - 88px);
-    width: 96px;
-    height: auto;
-    transform: rotate(8deg);
-    pointer-events: none;
   }
 
   /* One printed line per field: the label on the left, the crayon line running on to the right. */
@@ -1436,7 +1418,7 @@
     }
   }
 
-  /* The wall: songs already sent, each a small sleeve with a record peeking out and a sprig, two staggered columns. */
+  /* The wall: songs already sent, each a small sleeve with a record peeking out, two staggered columns. */
   .songs__wall {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1481,14 +1463,6 @@
     padding: 16px 8px;
     background: #fbf8ef;
     border: 1px solid #3a3a37;
-  }
-
-  .songs__card .songs__sprig {
-    top: auto;
-    bottom: -12px;
-    left: -10px;
-    width: 46px;
-    transform: rotate(-10deg) scaleX(-1);
   }
 
   .songs__card-title {
@@ -1775,7 +1749,6 @@
     <div class="songs__record">
       <span class="songs__disc" aria-hidden="true"></span>
       <div class="songs__sleeve">
-        <img class="songs__cover" src="illustrations/greenhouse.png" width="720" height="450" alt="" loading="lazy" decoding="async">
         <p class="songs__script" lang="en">Play our song</p>
         <p class="songs__row">
           <label class="label" for="song-title">곡 제목</label>
@@ -1790,7 +1763,6 @@
           <input class="field" id="song-from" name="from" type="text" maxlength="100" autocomplete="name" enterkeyhint="send">
         </p>
       </div>
-      <img class="songs__sprig" src="illustrations/sprig.png" width="240" height="180" alt="" loading="lazy" decoding="async">
     </div>
 
     <p class="songs__send">
@@ -3731,8 +3703,6 @@
     const submitButton = form.querySelector('button[type="submit"]');
     const result = form.querySelector('[data-songs-result]');
     const wall = document.querySelector('[data-songs-wall]');
-    // The sprig drawn on the big sleeve, reused on every small one.
-    const sprig = form.querySelector('.songs__sprig');
     let isSending = false;
 
     // Trimmed, inner runs of whitespace folded to one space (the sheet script cleans values the same way).
@@ -3804,10 +3774,6 @@
       }
 
       card.append(disc, sleeve);
-
-      if (sprig) {
-        card.append(sprig.cloneNode(true));
-      }
 
       return card;
     };

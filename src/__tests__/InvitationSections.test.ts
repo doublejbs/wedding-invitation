@@ -299,7 +299,7 @@ describe('site/ (deploy build)', () => {
     const page = readFileSync(resolve(SITE_DIR, 'index.html'), 'utf-8');
     const names = [...new Set([...page.matchAll(/illustrations\/([\w-]+\.png)/g)].map((match) => match[1]))];
 
-    expect(names.sort()).toEqual(['arch.png', 'envelope.png', 'greenhouse.png', 'record.png', 'sprig.png']);
+    expect(names.sort()).toEqual(['arch.png', 'envelope.png', 'greenhouse.png', 'record.png']);
     names.forEach((name) => {
       expect(existsSync(resolve(SITE_DIR, 'illustrations', name)), name).toBe(true);
     });
@@ -1837,19 +1837,17 @@ describe('SongRequest.html', () => {
     expect(query<HTMLInputElement>('#song-title').value).toBe('너의 의미');
   });
 
-  it('writes the request on a record sleeve with the greenhouse, a record peeking out behind it', () => {
+  it('writes the request on a plain record sleeve, a record peeking out behind it', () => {
     const section = mountSection('SongRequest.html');
     const form = query('form[data-songs]');
     const sleeve = form.querySelector('.songs__sleeve');
     const source = readStudy('SongRequest.html');
 
-    expect(sleeve?.querySelector('img')?.getAttribute('src')).toBe('illustrations/greenhouse.png');
-    expect(sleeve?.querySelector('img')?.getAttribute('alt')).toBe('');
+    expect(section.querySelector('.songs__form img, .songs__wall img')).toBeNull();
     expect(sleeve?.querySelector('.songs__script')?.textContent).toBe('Play our song');
     expect(sleeve?.querySelectorAll('input.field')).toHaveLength(3);
     expect(form.querySelector('.songs__disc')?.getAttribute('aria-hidden')).toBe('true');
-    expect(form.querySelector('img.songs__sprig')?.getAttribute('src')).toBe('illustrations/sprig.png');
-    expect(form.querySelector('img.songs__sprig')?.getAttribute('alt')).toBe('');
+    expect(source).not.toMatch(/sprig|greenhouse/);
     expect(section.querySelector('.songs__note, .songs__tape')).toBeNull();
     expect(source).toContain('family=Homemade+Apple');
     expect(source).toMatch(/\.songs \{[^}]*overflow-x: clip;/);
