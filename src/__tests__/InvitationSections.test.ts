@@ -1342,7 +1342,7 @@ describe('Directions.html', () => {
       const [marker] = maps.Marker.mock.calls[1];
       const content = marker.icon?.content;
 
-      expect(marker.position).toMatchObject({ lat: 37.48719, lng: 127.09941 });
+      expect(marker.position).toMatchObject({ lat: 37.48697, lng: 127.09941 });
       expect(marker.map).toBe(maps.Map.mock.instances[0]);
       expect(content.textContent.trim()).toBe('셔틀버스 탑승');
       expect(content.classList.contains('directions__pin')).toBe(true);
