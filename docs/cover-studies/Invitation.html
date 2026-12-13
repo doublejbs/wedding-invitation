@@ -228,7 +228,45 @@
     margin: 0 auto 24px;
   }
 
-  /* Detail sections: directions and gift follow the ceremony (docs/SectionsSpec.md 1-1): one centred
+  /* One-line input (the song request, SectionsSpec 2-8): no box, only a crayon line to write on. 16px or more keeps
+     iOS from zooming. Only the underline is drawn for white paper, so fields must not be used on a dark section. */
+  .field {
+    appearance: none;
+    -webkit-appearance: none;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+    padding: 10px 2px 12px;
+    border: 0;
+    border-radius: 0;
+    outline: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: max(16px, 1em);
+    letter-spacing: inherit;
+    background-color: transparent;
+    background-image: var(--crayon-underline);
+    background-repeat: no-repeat;
+    background-size: 100% 7px;
+    background-position: left 0 bottom 3px;
+  }
+
+  .field::placeholder {
+    color: var(--soft);
+    opacity: 0.7;
+  }
+
+  .field:focus-visible {
+    background-image: var(--crayon-underline-ink);
+  }
+
+  .field[aria-invalid='true'] {
+    background-image: var(--crayon-underline-bloom);
+  }
+
+  /* Detail sections: directions, gift and the song request follow the ceremony (docs/SectionsSpec.md 1-1): one centred
      column under one Korean title, 15px lines, 12px soft labels. The closing (stamp, no title)
      only borrows the prose and spacing. */
   .section--detail {
@@ -1179,6 +1217,11 @@
   /* Gift: laid out like the ceremony (tokens, title, toggles and copy words come from the section kit).
      One sentence, then 신랑측 and 신부측 side by side on the centre axis; each opens its accounts below. */
 
+  /* No ATM at the venue: a second sentence under the first, 16px apart (SectionsSpec 2-5). */
+  .gift .gift__atm {
+    margin-top: 16px;
+  }
+
   .gift__toggles {
     margin: 24px 0 0;
     display: flex;
@@ -1246,59 +1289,48 @@
     }
   }
 
-  /* Closing: the greeting's twin on black paper: one stamp, the last words, then two pills. No title, no drawing. */
+  /* Song request (docs/SectionsSpec.md 2-8): the last section, on white paper. A record drawing, the title, one
+     sentence, three crayon lines (title, artist, sender) and one send pill. Each song is kept in a Google Sheet. */
+
+  .songs__form {
+    margin: 24px auto 0;
+    max-width: 300px;
+    text-align: center;
+  }
+
+  .songs__row + .songs__row {
+    margin-top: 14px;
+  }
+
+  .songs__row .label {
+    display: block;
+    line-height: 1.6;
+  }
+
+  .songs .field {
+    text-align: center;
+  }
+
+  .songs__send {
+    margin-top: 28px;
+  }
+
+  .songs__result {
+    margin: 18px 0 0;
+    min-height: 1.6em;
+  }
+
+  /* Closing: the greeting's twin on black paper, now one pill only: 청첩장 보내기 (SectionsSpec 2-7). The stamp,
+     the last words and the copy pill were taken out at the couple's request. No title, no drawing. */
   .closing {
     padding-top: 60px;
     padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
   }
 
-  /* The greeting's stamp at the same size, with one photo in the whole window. */
-  .closing__stamp {
-    position: relative;
-    width: clamp(86px, 25.6vw, 112px);
-    aspect-ratio: 595 / 860;
-    margin: 0 auto 52px;
-  }
-
-  .closing__frame {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
-  .closing__window {
-    position: absolute;
-    top: 7.209%;
-    left: 10.420%;
-    width: 79.160%;
-    height: 85.582%;
-    overflow: hidden;
-  }
-
-  /* photo-06-sm (534 x 800), source x 126-446, y 300-800: both heads down to the bouquet. */
-  .closing__photo {
-    position: absolute;
-    top: -59.9%;
-    left: -39.375%;
-    display: block;
-    width: 166.875%;
-    max-width: none;
-    height: auto;
-  }
-
-  .closing .prose {
-    color: var(--ink);
-  }
-
-  /* Two pills stacked on the centre axis: share filled on top, copy outlined under it (both swap to paper here).
-     Each has its own row, so the copy feedback only changes the copy pill's width: the share pill never moves.
-     Without the system share sheet the share pill is hidden and the copy pill stays centred alone. */
   .closing__share {
-    margin-top: 40px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
   }
 </style>
 
@@ -1476,11 +1508,11 @@
     </p>
     <p class="directions__item">
       <span class="label">주차</span>
-      <span class="prose">수서역 1번 출구 공영주차장 이용 후<br>셔틀버스 탑승 (무료 주차권은 축의대에서 수령)</span>
+      <span class="prose">수서역 1번 출구 공영주차장 이용 후<br>셔틀버스 탑승<br>※ 무료 주차권은 축의대에서 받아가세요</span>
     </p>
     <p class="directions__item">
       <span class="label">셔틀버스</span>
-      <span class="prose">수서역 1번 출구 신동아 아파트 앞 탑승</span>
+      <span class="prose">수서역 1번 출구 신동아 아파트 앞 탑승<br>오후 4시 ~ 7시 20분 운행</span>
     </p>
     <p class="directions__item">
       <span class="label">도보</span>
@@ -1494,6 +1526,9 @@
   <h2 class="section-title">마음 전하실 곳</h2>
 
   <p class="prose">참석이 어려우신 분들을 위해<br>계좌번호를 적어 둡니다.</p>
+
+  <!-- The venue has no ATM; the nearest one is in the next building (the couple's words, 2026-12-13). -->
+  <p class="prose gift__atm">식장에는 ATM이 없어요.<br>계좌로 보내 주시거나 바로 옆 건물<br>세븐일레븐 강남포레스트점 ATM(걸어서 1분)을<br>이용해 주세요.</p>
 
   <p class="gift__toggles">
     <button class="crayon-toggle" type="button" data-side-toggle="groom" aria-expanded="true" aria-controls="gift-groom-accounts">신랑측</button>
@@ -1521,43 +1556,56 @@
   </div>
 
   <div class="gift__panel gift__panel--bride" id="gift-bride-accounts" data-side-panel="bride" role="region" aria-label="신부측 계좌">
-    <!-- TODO: fill in the real bank names and account numbers (button text, data-copy and aria-label),
-         and the parents' names. data-copy holds the account number only, without the bank name. -->
+    <!-- The bride's side as the couple gave it (2026-12-13): shown as given, data-copy holds the digits only. -->
     <ul class="gift__accounts">
       <li class="gift__account">
         <span class="label">신부 장하림</span>
-        <button class="crayon-link gift__number" type="button" data-copy="000-0000-0000-00" aria-label="계좌번호 복사: 신부 장하림, ○○은행 000-0000-0000-00">○○은행 000-0000-0000-00</button>
+        <button class="crayon-link gift__number" type="button" data-copy="1002183201818" aria-label="계좌번호 복사: 신부 장하림, 우리은행 1002183201818">우리은행 1002183201818</button>
       </li>
       <li class="gift__account">
-        <span class="label">아버지 장○○</span>
-        <button class="crayon-link gift__number" type="button" data-copy="000-0000-0000-00" aria-label="계좌번호 복사: 아버지 장○○, ○○은행 000-0000-0000-00">○○은행 000-0000-0000-00</button>
+        <span class="label">아버지 장영인</span>
+        <button class="crayon-link gift__number" type="button" data-copy="110133549445" aria-label="계좌번호 복사: 아버지 장영인, 신한은행 110133549445">신한은행 110133549445</button>
       </li>
       <li class="gift__account">
-        <span class="label">어머니 ○○○</span>
-        <button class="crayon-link gift__number" type="button" data-copy="000-0000-0000-00" aria-label="계좌번호 복사: 어머니 ○○○, ○○은행 000-0000-0000-00">○○은행 000-0000-0000-00</button>
+        <span class="label">어머니 김혜숙</span>
+        <button class="crayon-link gift__number" type="button" data-copy="10009052387320" aria-label="계좌번호 복사: 어머니 김혜숙, 농협은행 10009052387320">농협은행 10009052387320</button>
       </li>
     </ul>
   </div>
 </section>
 
+<section class="section section--detail songs" aria-label="신청곡">
+  <img class="section-art" src="illustrations/record.png" width="720" height="450" alt="" loading="lazy" decoding="async">
+  <h2 class="section-title">신청곡</h2>
+
+  <p class="prose">예식에서 함께 듣고 싶은 노래를<br>남겨 주세요.</p>
+
+  <form class="songs__form" data-songs method="post" action="#" novalidate>
+    <p class="songs__row">
+      <label class="label" for="song-title">곡 제목</label>
+      <input class="field" id="song-title" name="title" type="text" maxlength="100" autocomplete="off" enterkeyhint="next">
+    </p>
+    <p class="songs__row">
+      <label class="label" for="song-artist">가수</label>
+      <input class="field" id="song-artist" name="artist" type="text" maxlength="100" autocomplete="off" enterkeyhint="next">
+    </p>
+    <p class="songs__row">
+      <label class="label" for="song-from">보내는 분</label>
+      <input class="field" id="song-from" name="from" type="text" maxlength="100" autocomplete="name" enterkeyhint="send">
+    </p>
+
+    <p class="songs__send">
+      <button class="pill" type="submit" disabled>보내기</button>
+    </p>
+
+    <!-- No live role: the sentence is read out once, when it takes focus. -->
+    <p class="prose songs__result" data-songs-result tabindex="-1"></p>
+  </form>
+</section>
+
 <section class="section section--detail section--dark closing" data-tone="dark" aria-label="마무리">
-  <div class="closing__stamp" data-stamp>
-    <img class="closing__frame" src="textures/stamp-frame.png" width="595" height="860" loading="lazy" decoding="async" alt="">
-    <span class="closing__window">
-      <img class="closing__photo" src="photos/photo-06-sm.jpg" width="534" height="800" loading="lazy" decoding="async" alt="신랑에게 기대어 웃는 신부">
-    </span>
-  </div>
-
-  <!-- Draft wording: the closing sentence is not confirmed yet. -->
-  <p class="prose">
-    귀한 걸음으로 함께해 주시는<br>
-    모든 분께 고맙습니다.<br>
-    오래도록 다정하게 살겠습니다.
-  </p>
-
   <div class="closing__share">
     <button class="pill" type="button" data-share>청첩장 보내기</button>
-    <button class="pill pill--line" type="button" data-copy-url>주소 복사</button>
   </div>
 </section>
 </main>
@@ -3447,8 +3495,135 @@
 </script>
 
 <script>
-  // Share: opens the system share sheet with the invitation's title, date and address.
-  // Copying the address is handled by the section kit (data-copy-url).
+  // Sends each song to the couple's Google Sheet through an Apps Script web app (scripts/SongSheet.gs).
+  // Until SONGS_ENDPOINT holds the deployed web app URL (…/exec), nothing is saved and the guest is told so.
+  (() => {
+    const SONGS_ENDPOINT = 'https://script.google.com/macros/s/AKfycby5uPphorZGwpQPQkhopi-B9BdUXKFPFq1YCzJU0a2vKlK5vIUAPfgd6n0QSfDyDN4Quw/exec';
+    const SEND_TIMEOUT_MS = 10000;
+    const SENT_TEXT = '신청곡이 전해졌어요. 고맙습니다.';
+    const ERROR_TEXT = '보내지 못했어요. 잠시 뒤 다시 보내 주세요.';
+    const PREVIEW_TEXT = '시안이라 아직 저장되지는 않아요.';
+
+    const form = document.querySelector('form[data-songs]');
+
+    if (!form) {
+      return;
+    }
+
+    const titleInput = form.querySelector('input[name="title"]');
+    const artistInput = form.querySelector('input[name="artist"]');
+    const fromInput = form.querySelector('input[name="from"]');
+    const submitButton = form.querySelector('button[type="submit"]');
+    const result = form.querySelector('[data-songs-result]');
+    let isSending = false;
+
+    // Trimmed, inner runs of whitespace folded to one space (the sheet script cleans values the same way).
+    const readText = (input) => {
+      return input ? input.value.trim().replace(/\s+/g, ' ') : '';
+    };
+
+    // Shown in place and focused, so a screen reader reads it once.
+    const showResult = (text) => {
+      if (!result) {
+        return;
+      }
+
+      result.textContent = text;
+      result.focus();
+    };
+
+    // Apps Script cannot answer a CORS preflight, so the JSON goes as text/plain (a simple request).
+    // A stalled connection is cut after SEND_TIMEOUT_MS so the guest can try again.
+    const send = async (payload) => {
+      const controller = typeof AbortController === 'function' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), SEND_TIMEOUT_MS) : 0;
+
+      try {
+        const response = await fetch(SONGS_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          signal: controller ? controller.signal : undefined,
+        });
+
+        if (!response.ok) {
+          throw new Error(`Song request failed: ${response.status}`);
+        }
+
+        // Apps Script answers 200 even when it could not write, so the body says whether it did.
+        const body = await response.json();
+
+        if (!body || body.ok !== true) {
+          throw new Error('Song was not saved');
+        }
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+
+    const handleTitleInput = () => {
+      if (titleInput) {
+        titleInput.removeAttribute('aria-invalid');
+      }
+    };
+
+    const handleSubmit = async (event) => {
+      event.preventDefault();
+
+      if (isSending || !titleInput) {
+        return;
+      }
+
+      const payload = { title: readText(titleInput), artist: readText(artistInput), from: readText(fromInput) };
+
+      // Only the title is needed: an empty one turns its line red and keeps the focus there.
+      if (!payload.title) {
+        titleInput.setAttribute('aria-invalid', 'true');
+        titleInput.focus();
+
+        return;
+      }
+
+      if (!SONGS_ENDPOINT) {
+        showResult(PREVIEW_TEXT);
+
+        return;
+      }
+
+      isSending = true;
+
+      if (submitButton) {
+        submitButton.disabled = true;
+      }
+
+      try {
+        await send(payload);
+        form.reset();
+        showResult(SENT_TEXT);
+      } catch {
+        showResult(ERROR_TEXT);
+      } finally {
+        isSending = false;
+
+        if (submitButton) {
+          submitButton.disabled = false;
+        }
+      }
+    };
+
+    titleInput?.addEventListener('input', handleTitleInput);
+    form.addEventListener('submit', handleSubmit);
+
+    // The send pill ships disabled so a page without script cannot submit the form.
+    if (submitButton) {
+      submitButton.disabled = false;
+    }
+  })();
+</script>
+
+<script>
+  // Share: opens the system share sheet with the invitation's title, date and address. Where there is no share
+  // sheet, the same pill copies the address instead (the section kit handles buttons marked data-copy-url).
   (() => {
     const SHARE_TITLE = '서진용 · 장하림 결혼합니다';
     const SHARE_TEXT = '2027년 3월 6일 토요일 오후 5시, 식물관PH';
@@ -3458,9 +3633,9 @@
       return;
     }
 
-    // No share sheet (most desktop browsers): keep the button in the DOM but hidden; the copy pill stays centred.
+    // No share sheet (most desktop browsers): the pill copies the address, so the closing is never empty.
     if (typeof navigator.share !== 'function') {
-      shareButton.hidden = true;
+      shareButton.dataset.copyUrl = '';
 
       return;
     }
@@ -3484,12 +3659,11 @@
           return;
         }
 
-        // Any other refusal: fall back to copying the address, which shows its own feedback.
-        const copyButton = document.querySelector('.closing button[data-copy-url]');
-
-        if (copyButton) {
-          copyButton.click();
-        }
+        // Any other refusal: copy the address instead, with the kit's own feedback on this pill. The click below
+        // reaches this handler too, but returns at once since isSharing is still set.
+        shareButton.dataset.copyUrl = '';
+        shareButton.click();
+        delete shareButton.dataset.copyUrl;
       } finally {
         isSharing = false;
       }

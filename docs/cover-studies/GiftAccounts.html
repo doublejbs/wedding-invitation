@@ -10,6 +10,11 @@
   /* Gift: laid out like the ceremony (tokens, title, toggles and copy words come from SectionKit.css).
      One sentence, then 신랑측 and 신부측 side by side on the centre axis; each opens its accounts below. */
 
+  /* No ATM at the venue: a second sentence under the first, 16px apart (SectionsSpec 2-5). */
+  .gift .gift__atm {
+    margin-top: 16px;
+  }
+
   .gift__toggles {
     margin: 24px 0 0;
     display: flex;
@@ -84,6 +89,9 @@
 
   <p class="prose">참석이 어려우신 분들을 위해<br>계좌번호를 적어 둡니다.</p>
 
+  <!-- The venue has no ATM; the nearest one is in the next building (the couple's words, 2026-12-13). -->
+  <p class="prose gift__atm">식장에는 ATM이 없어요.<br>계좌로 보내 주시거나 바로 옆 건물<br>세븐일레븐 강남포레스트점 ATM(걸어서 1분)을<br>이용해 주세요.</p>
+
   <p class="gift__toggles">
     <button class="crayon-toggle" type="button" data-side-toggle="groom" aria-expanded="true" aria-controls="gift-groom-accounts">신랑측</button>
     <button class="crayon-toggle" type="button" data-side-toggle="bride" aria-expanded="true" aria-controls="gift-bride-accounts">신부측</button>
@@ -110,20 +118,19 @@
   </div>
 
   <div class="gift__panel gift__panel--bride" id="gift-bride-accounts" data-side-panel="bride" role="region" aria-label="신부측 계좌">
-    <!-- TODO: fill in the real bank names and account numbers (button text, data-copy and aria-label),
-         and the parents' names. data-copy holds the account number only, without the bank name. -->
+    <!-- The bride's side as the couple gave it (2026-12-13): shown as given, data-copy holds the digits only. -->
     <ul class="gift__accounts">
       <li class="gift__account">
         <span class="label">신부 장하림</span>
-        <button class="crayon-link gift__number" type="button" data-copy="000-0000-0000-00" aria-label="계좌번호 복사: 신부 장하림, ○○은행 000-0000-0000-00">○○은행 000-0000-0000-00</button>
+        <button class="crayon-link gift__number" type="button" data-copy="1002183201818" aria-label="계좌번호 복사: 신부 장하림, 우리은행 1002183201818">우리은행 1002183201818</button>
       </li>
       <li class="gift__account">
-        <span class="label">아버지 장○○</span>
-        <button class="crayon-link gift__number" type="button" data-copy="000-0000-0000-00" aria-label="계좌번호 복사: 아버지 장○○, ○○은행 000-0000-0000-00">○○은행 000-0000-0000-00</button>
+        <span class="label">아버지 장영인</span>
+        <button class="crayon-link gift__number" type="button" data-copy="110133549445" aria-label="계좌번호 복사: 아버지 장영인, 신한은행 110133549445">신한은행 110133549445</button>
       </li>
       <li class="gift__account">
-        <span class="label">어머니 ○○○</span>
-        <button class="crayon-link gift__number" type="button" data-copy="000-0000-0000-00" aria-label="계좌번호 복사: 어머니 ○○○, ○○은행 000-0000-0000-00">○○은행 000-0000-0000-00</button>
+        <span class="label">어머니 김혜숙</span>
+        <button class="crayon-link gift__number" type="button" data-copy="10009052387320" aria-label="계좌번호 복사: 어머니 김혜숙, 농협은행 10009052387320">농협은행 10009052387320</button>
       </li>
     </ul>
   </div>

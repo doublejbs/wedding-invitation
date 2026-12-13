@@ -220,7 +220,45 @@ body {
   margin: 0 auto 24px;
 }
 
-/* Detail sections: directions and gift follow the ceremony (docs/SectionsSpec.md 1-1): one centred
+/* One-line input (the song request, SectionsSpec 2-8): no box, only a crayon line to write on. 16px or more keeps
+   iOS from zooming. Only the underline is drawn for white paper, so fields must not be used on a dark section. */
+.field {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 2px 12px;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: max(16px, 1em);
+  letter-spacing: inherit;
+  background-color: transparent;
+  background-image: var(--crayon-underline);
+  background-repeat: no-repeat;
+  background-size: 100% 7px;
+  background-position: left 0 bottom 3px;
+}
+
+.field::placeholder {
+  color: var(--soft);
+  opacity: 0.7;
+}
+
+.field:focus-visible {
+  background-image: var(--crayon-underline-ink);
+}
+
+.field[aria-invalid='true'] {
+  background-image: var(--crayon-underline-bloom);
+}
+
+/* Detail sections: directions, gift and the song request follow the ceremony (docs/SectionsSpec.md 1-1): one centred
    column under one Korean title, 15px lines, 12px soft labels. The closing (stamp, no title)
    only borrows the prose and spacing. */
 .section--detail {
