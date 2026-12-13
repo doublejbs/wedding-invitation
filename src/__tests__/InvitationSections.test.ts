@@ -341,6 +341,17 @@ describe('site/ (deploy build)', () => {
     expect(readFileSync(resolve(SITE_DIR, 'wedding.ics'), 'utf-8')).toContain('BEGIN:VEVENT');
   });
 
+  it('ships the guest list as a key → name map next to the page', () => {
+    const guests: unknown = JSON.parse(readFileSync(resolve(SITE_DIR, 'guests.json'), 'utf-8'));
+
+    expect(guests).toEqual(JSON.parse(readStudy('share/guests.json')));
+    expect(guests !== null && typeof guests === 'object' && !Array.isArray(guests)).toBe(true);
+    Object.entries(guests as Record<string, unknown>).forEach(([key, name]) => {
+      expect(key).toMatch(/^[a-z0-9]{4,16}$/);
+      expect(typeof name).toBe('string');
+    });
+  });
+
   it('ships the stamp paper the greeting photo sits in', () => {
     expect(readPngSize('textures/stamp-frame.png').width).toBeGreaterThan(400);
   });
@@ -1464,9 +1475,39 @@ describe('RSVP section removed (docs/SectionsSpec.md 2-6)', () => {
   });
 });
 
-describe('guest name links (?to=)', () => {
+describe('guest name links (?k=)', () => {
+  const GUESTS: Record<string, string> = {
+    mj7k2a: '민지',
+    sp4q9x: ' Kim   Minji ',
+    ln8r3c: '가나다라마바사아자차카타파하',
+    sb5t6v: '김민지 선배님',
+  };
+
+  type Kit = { loadGuestName: () => Promise<string>; getShareUrl: () => string };
+
   const visit = (search: string) => {
     window.history.replaceState({}, '', `/${search}`);
+  };
+
+  // guests.json answers with GUESTS; anything else the cover fetches fails as if offline.
+  const stubGuests = (guests: unknown = GUESTS) => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      if (String(input) === 'guests.json') {
+        return { ok: true, json: async () => guests } as Response;
+      }
+
+      return Promise.reject(new Error('offline'));
+    });
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    return fetchMock;
+  };
+
+  const getKit = () => {
+    runScript(readStudy('SectionKit.js'));
+
+    return (window as unknown as { InvitationKit: Kit }).InvitationKit;
   };
 
   afterEach(() => {
@@ -1474,7 +1515,7 @@ describe('guest name links (?to=)', () => {
     document.head.querySelectorAll('link[data-guest-font]').forEach((link) => link.remove());
   });
 
-  const mountCover = () => {
+  const mountCover = async () => {
     const source = readStudy('GreenhouseCover.html');
     const markup = source.match(/<main[\s\S]*<\/main>/);
     const scripts = [...source.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((script) => script[1]);
@@ -1487,39 +1528,66 @@ describe('guest name links (?to=)', () => {
       return new Proxy({}, { get: () => () => ({ addColorStop: () => {}, width: 0 }), set: () => true }) as never;
     });
     vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }));
-    vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new Error('offline'))));
+    stubGuests();
     document.body.innerHTML = markup[0];
     runScript(readStudy('SectionKit.js'));
     runScript(scripts.join('\n'));
+    await flushPromises();
   };
 
-  it('reads the name from the link: trimmed, inner spaces folded, at most 12 letters', () => {
-    runScript(readStudy('SectionKit.js'));
-    const kit = (window as unknown as { InvitationKit: { getGuestName: () => string } }).InvitationKit;
+  it('looks the name up by key: trimmed, inner spaces folded, at most 12 letters', async () => {
+    stubGuests();
+    const kit = getKit();
 
-    visit('?to=%20%EB%AF%BC%EC%A7%80%20');
-    expect(kit.getGuestName()).toBe('민지');
-    visit('?to=Kim%20%20%20Minji');
-    expect(kit.getGuestName()).toBe('Kim Minji');
-    visit('?to=' + encodeURIComponent('가나다라마바사아자차카타파하'));
-    expect(kit.getGuestName()).toBe('가나다라마바사아자차카타');
-    visit('?to=');
-    expect(kit.getGuestName()).toBe('');
-    visit('');
-    expect(kit.getGuestName()).toBe('');
+    visit('?k=mj7k2a');
+    expect(await kit.loadGuestName()).toBe('민지');
+    visit('?k=MJ7K2A');
+    expect(await kit.loadGuestName()).toBe('민지');
+    visit('?k=sp4q9x');
+    expect(await kit.loadGuestName()).toBe('Kim Minji');
+    visit('?k=ln8r3c');
+    expect(await kit.loadGuestName()).toBe('가나다라마바사아자차카타');
   });
 
-  it('shares and copies the address without the name, keeping anything else', () => {
-    runScript(readStudy('SectionKit.js'));
-    const kit = (window as unknown as { InvitationKit: { getShareUrl: () => string } }).InvitationKit;
+  it('shows no name without a key, with an unknown or malformed key, or without the list', async () => {
+    const fetchMock = stubGuests({ ...GUESTS, bad1: 42 });
+    const kit = getKit();
 
-    visit('?to=%EB%AF%BC%EC%A7%80#snow');
+    visit('');
+    expect(await kit.loadGuestName()).toBe('');
+    visit('?k=');
+    expect(await kit.loadGuestName()).toBe('');
+    // Malformed keys are refused before any request.
+    visit('?k=%EB%AF%BC%EC%A7%80');
+    expect(await kit.loadGuestName()).toBe('');
+    expect(fetchMock).not.toHaveBeenCalled();
+    visit('?k=zzzz99');
+    expect(await kit.loadGuestName()).toBe('');
+    visit('?k=constructor');
+    expect(await kit.loadGuestName()).toBe('');
+    visit('?k=bad1');
+    expect(await kit.loadGuestName()).toBe('');
+    // The old ?to=<name> links no longer put a name on the cover.
+    visit('?to=%EB%AF%BC%EC%A7%80');
+    expect(await kit.loadGuestName()).toBe('');
+
+    vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new Error('offline'))));
+    visit('?k=mj7k2a');
+    expect(await kit.loadGuestName()).toBe('');
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, json: async () => GUESTS }) as Response));
+    expect(await kit.loadGuestName()).toBe('');
+  });
+
+  it('shares and copies the address without the key, keeping anything else', () => {
+    const kit = getKit();
+
+    visit('?k=mj7k2a#snow');
     expect(kit.getShareUrl()).toBe(`${window.location.origin}/#snow`);
   });
 
-  it('writes "for 민지" by hand under the end of the cover title and loads the handwriting fonts only then', () => {
-    visit('?to=%EB%AF%BC%EC%A7%80');
-    mountCover();
+  it('writes "for 민지" by hand under the end of the cover title and loads the handwriting fonts only then', async () => {
+    visit('?k=mj7k2a');
+    await mountCover();
 
     const note = query('.title__for');
 
@@ -1552,14 +1620,14 @@ describe('guest name links (?to=)', () => {
   });
 
   it('pulls a long note left just enough to stay on screen', async () => {
-    visit('?to=' + encodeURIComponent('김민지 선배님'));
+    visit('?k=sb5t6v');
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
       // The note runs to 479px; the cover card ends at 390px.
       const right = this.classList.contains('title__for') ? 479 : 390;
 
       return { left: 0, right, top: 0, bottom: 0, width: right, height: 0, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
     });
-    mountCover();
+    await mountCover();
     await flushPromises();
 
     // 479 - (390 - 8) = 97px too far right. jsdom rewrites calc(100% - 1.9em - 97px), so check its parts.
@@ -1570,8 +1638,8 @@ describe('guest name links (?to=)', () => {
     expect(left).toContain('97px');
   });
 
-  it('leaves the cover as it was without a name', () => {
-    mountCover();
+  it('leaves the cover as it was without a name', async () => {
+    await mountCover();
 
     expect(query('.title__for').hidden).toBe(true);
     expect(query('h1.title').classList.contains('title--guest')).toBe(false);
@@ -1579,10 +1647,10 @@ describe('guest name links (?to=)', () => {
     expect(document.head.querySelector('link[data-guest-font]')).toBeNull();
   });
 
-  it('copies the closing address without the guest name', async () => {
+  it('copies the closing address without the guest key', async () => {
     const writeText = stubClipboard();
 
-    visit('?to=%EB%AF%BC%EC%A7%80');
+    visit('?k=mj7k2a');
     mountSection('Closing.html');
     query<HTMLButtonElement>('button[data-copy-url]').click();
     await flushPromises();

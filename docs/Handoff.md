@@ -120,9 +120,15 @@ git config user.name "서진용"
 git config user.email "doublejbs@naver.com"
 ```
 
+### 받는 사람 이름 링크 (`?k=키`)
+
+- 손님마다 `https://jinyongharim.com/?k=mj7k2a` 같은 링크를 보내면 커버에 손글씨 `for 이름`이 뜬다. 이름은 `docs/cover-studies/share/guests.json`(키→이름)에서 찾는다(`docs/SectionsSpec.md` 2-0).
+- 손님 추가: `python3 scripts/AddGuest.py 민지 "김민지 선배님"` → 링크가 출력되고 명단에 들어간다. 인자 없이 돌리면 전체 링크 목록. 커밋해서 main에 올리면 배포된다.
+- **저장소가 공개라 명단의 이름은 GitHub와 `/guests.json`에서 누구나 볼 수 있다**(사용자가 알고 고름, 2026-12-13).
+
 ### 파비콘·공유 미리보기 (온실 그림)
 
-- 파비콘과 링크 공유 이미지는 모두 커버의 크레파스 유리 온실이다. 원본은 `docs/cover-studies/share/`에 있고, `BuildSite.py`가 이 폴더의 `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`, `og-image.png`와 일정 파일 `wedding.ics`를 `site/` 루트로 복사하고 `<head>`에 파비콘·`og:*`·`twitter:*` 태그를 넣는다. 파일이 하나라도 없으면 어떤 파일인지 알리고 멈춘다.
+- 파비콘과 링크 공유 이미지는 모두 커버의 크레파스 유리 온실이다. 원본은 `docs/cover-studies/share/`에 있고, `BuildSite.py`가 이 폴더의 `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`, `og-image.png`, 일정 파일 `wedding.ics`, 손님 명단 `guests.json`을 `site/` 루트로 복사하고 `<head>`에 파비콘·`og:*`·`twitter:*` 태그를 넣는다. 파일이 하나라도 없으면 어떤 파일인지 알리고 멈춘다.
 - `favicon.svg`는 손으로 쓴 아이콘용 온실(16px에서도 읽히게 단순화, 안쪽을 종이색으로 채워 어두운 탭에서도 보임)이다. PNG 두 개는 이 SVG를 크롬으로 렌더링한 것이고, 홈 화면 아이콘은 iOS가 투명 배경을 검게 채우므로 종이색 바탕에 여백을 뒀다.
 - `og-image.png`(1200×630)는 커버 캔버스를 그대로 렌더링해 종이색 위 가운데에 놓은 것이다. 글자는 넣지 않았다(카카오톡이 제목·설명을 이미지 아래에 따로 보여 준다). 온실은 가운데 정사각형 안에 있어서 2:1이나 정사각형으로 잘려도 전체가 보인다. 배치는 `share/ShareCard.html`.
 - 다시 만들기: `node scripts/BuildShareImages.mjs` (크롬 필요, `CHROME_PATH`로 경로 변경 가능, 웹 글꼴 때문에 온라인에서). 몇 번을 돌려도 같은 그림이 나온다. 커버 그림이나 `favicon.svg`를 고쳤을 때만 돌리고, 결과 PNG는 커밋한다.
