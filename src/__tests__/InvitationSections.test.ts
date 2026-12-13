@@ -1152,10 +1152,10 @@ describe('Directions.html', () => {
     });
 
     expect(links.map((link) => link.dataset.map)).toEqual(['naver', 'kakao', 'tmap']);
-    // The place links the couple shared from the Naver Map and Kakao Map apps (each opens the venue pin).
+    // The place links the couple shared from the Naver Map, Kakao Map and TMAP apps (each opens the venue pin).
     expect(hrefs[0]).toBe('https://naver.me/xk9mfJya');
     expect(hrefs[1]).toBe('https://kko.to/Z8DySGjjqT');
-    expect(hrefs[2]).toContain('tmap');
+    expect(hrefs[2]).toBe('https://tmap.life/74cc39ba');
   });
 
   describe('Naver map', () => {
