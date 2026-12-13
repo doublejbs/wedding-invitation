@@ -54,6 +54,13 @@
     border-bottom: 0;
   }
 
+  /* Shuttle stop pin: same size and tail, an empty paper face with an ink line so it reads apart from the venue. */
+  .directions__pin--line {
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--ink);
+  }
+
   /* One line that copies itself. 복사했어요 is shorter and stays on the same line, so nothing below moves. */
   .directions__address {
     margin: 2px 0 0;
@@ -167,6 +174,9 @@
     const NAVER_MAP_SCRIPT_URL = 'https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=' + NAVER_MAP_CLIENT_ID;
     const VENUE_POSITION = { lat: 37.4826902, lng: 127.0943672 };
     const VENUE_NAME = '식물관PH';
+    // Shuttle stop in front of Sindonga Apartment, west of Suseo Station exit 1 (estimated from the user's map capture).
+    const SHUTTLE_POSITION = { lat: 37.48719, lng: 127.10051 };
+    const SHUTTLE_NAME = '셔틀버스 탑승';
     const MAP_ZOOM = 14;
     const LOAD_MARGIN = '600px 0px';
     const box = document.querySelector('.directions [data-naver-map]');
@@ -211,17 +221,22 @@
         mapDataControl: false,
       });
 
-      // Custom HTML marker: the label's tail tip sits on the anchor point at the venue position.
-      const label = document.createElement('div');
+      // Custom HTML marker: the label's tail tip sits on the anchor point at the given position.
+      const addPin = (pinPosition, name, className) => {
+        const label = document.createElement('div');
 
-      label.className = 'directions__pin';
-      label.textContent = VENUE_NAME;
+        label.className = className;
+        label.textContent = name;
 
-      new maps.Marker({
-        position,
-        map,
-        icon: { content: label, anchor: new maps.Point(0, 0) },
-      });
+        new maps.Marker({
+          position: pinPosition,
+          map,
+          icon: { content: label, anchor: new maps.Point(0, 0) },
+        });
+      };
+
+      addPin(position, VENUE_NAME, 'directions__pin');
+      addPin(new maps.LatLng(SHUTTLE_POSITION.lat, SHUTTLE_POSITION.lng), SHUTTLE_NAME, 'directions__pin directions__pin--line');
     };
 
     const handleScriptError = () => {

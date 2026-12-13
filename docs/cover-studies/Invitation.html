@@ -859,8 +859,8 @@
   .scrap__page {
     position: relative;
     width: 100%;
-    height: calc(min(100vw, 440px) * 4.56);
-    height: 456cqw;
+    height: calc(min(100vw, 440px) * 6.24);
+    height: 624cqw;
   }
 
   .scrap__photo {
@@ -1166,6 +1166,13 @@
     border-bottom: 0;
   }
 
+  /* Shuttle stop pin: same size and tail, an empty paper face with an ink line so it reads apart from the venue. */
+  .directions__pin--line {
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--ink);
+  }
+
   /* One line that copies itself. 복사했어요 is shorter and stays on the same line, so nothing below moves. */
   .directions__address {
     margin: 2px 0 0;
@@ -1217,9 +1224,12 @@
   /* Gift: laid out like the ceremony (tokens, title, toggles and copy words come from the section kit).
      One sentence, then 신랑측 and 신부측 side by side on the centre axis; each opens its accounts below. */
 
-  /* No ATM at the venue: a second sentence under the first, 16px apart (SectionsSpec 2-5). */
+  /* No ATM at the venue: a small footnote at the end of the section, under both account panels (SectionsSpec 2-5). */
   .gift .gift__atm {
-    margin-top: 16px;
+    margin: 36px 0 0;
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--soft);
   }
 
   .gift__toggles {
@@ -1404,19 +1414,23 @@
 <section class="photos photos--scrap" aria-label="사진">
   <div data-scrap class="scrap__page">
     <button type="button" data-photo class="scrap__photo" style="--x: 8; --y: 6; --w: 34; --r: 3 / 4"><img src="photos/photo-10-sm.jpg" alt="들판에 홀로 선 신랑" width="534" height="800" loading="lazy" decoding="async"></button>
-    <button type="button" data-photo class="scrap__photo" style="--x: 50; --y: 18; --w: 44; --r: 4 / 3; --pos: 45% 50%"><img src="photos/photo-14-sm.jpg" alt="바닷가에서 마주 보며 걷는 두 사람" width="800" height="534" loading="lazy" decoding="async"></button>
+    <button type="button" data-photo class="scrap__photo" style="--x: 50; --y: 18; --w: 44; --r: 4 / 3; --pos: 56% 50%"><img src="photos/photo-03-sm.jpg" alt="서로 마주 보며 웃는 두 사람" width="800" height="534" loading="lazy" decoding="async"></button>
     <button type="button" data-photo class="scrap__photo" style="--x: 3; --y: 58; --w: 38; --r: 2 / 3"><img src="photos/photo-07-sm.jpg" alt="베일 아래에서 입맞추는 두 사람" width="534" height="800" loading="lazy" decoding="async"></button>
-    <button type="button" data-photo class="scrap__photo" style="--x: 46; --y: 62; --w: 50; --r: 3 / 2; --pos: 56% 50%"><img src="photos/photo-03-sm.jpg" alt="서로 마주 보며 웃는 두 사람" width="800" height="534" loading="lazy" decoding="async"></button>
+    <button type="button" data-photo class="scrap__photo" style="--x: 46; --y: 62; --w: 50; --r: 3 / 2; --pos: 50% 50%"><img src="photos/photo-16-sm.jpg" alt="들판에서 신랑을 끌어안고 활짝 웃는 신부" width="800" height="534" loading="lazy" decoding="async"></button>
     <button type="button" data-photo class="scrap__photo" style="--x: 6; --y: 124; --w: 88; --r: 3 / 2; --pos: 48% 50%"><img src="photos/photo-01-sm.jpg" alt="넓은 제주 들판 한가운데 선 두 사람의 원경" width="800" height="534" loading="lazy" decoding="async"></button>
     <button type="button" data-photo class="scrap__photo" style="--x: 10; --y: 194; --w: 30; --r: 2 / 3"><img src="photos/photo-09-sm.jpg" alt="들판에 홀로 선 신부" width="534" height="800" loading="lazy" decoding="async"></button>
     <button type="button" data-photo class="scrap__photo" style="--x: 46; --y: 198; --w: 50; --r: 4 / 3; --pos: 48% 50%"><img src="photos/photo-12-sm.jpg" alt="역광 속에서 미소 짓는 두 사람" width="800" height="534" loading="lazy" decoding="async"></button>
     <button type="button" data-photo class="scrap__photo" style="--x: 22; --y: 252; --w: 36; --r: 3 / 4"><img src="photos/photo-05-sm.jpg" alt="앞에 선 신랑과 그 뒤에 선 신부" width="534" height="800" loading="lazy" decoding="async"></button>
     <button type="button" data-photo class="scrap__photo" style="--x: 66; --y: 256; --w: 30; --r: 1 / 1; --pos: 43% 50%"><img src="photos/photo-02-sm.jpg" alt="신랑이 신부의 볼에 입맞추는 모습" width="800" height="534" loading="lazy" decoding="async"></button>
-    <button type="button" data-photo class="scrap__photo" style="--x: 3; --y: 312; --w: 44; --r: 3 / 4"><img src="photos/photo-13-sm.jpg" alt="노을 지는 바닷가에 선 두 사람" width="534" height="800" loading="lazy" decoding="async"></button>
     <button type="button" data-photo class="scrap__photo" style="--x: 52; --y: 304; --w: 42; --r: 3 / 2; --pos: 50% 50%"><img src="photos/photo-04-sm.jpg" alt="하늘을 올려다보며 함께 걷는 두 사람" width="800" height="534" loading="lazy" decoding="async"></button>
+    <button type="button" data-photo class="scrap__photo" style="--x: 6; --y: 310; --w: 34; --r: 2 / 3"><img src="photos/photo-17-sm.jpg" alt="넓은 들판에서 손을 맞잡고 마주 보는 두 사람" width="534" height="800" loading="lazy" decoding="async"></button>
     <button type="button" data-photo class="scrap__photo" style="--x: 60; --y: 342; --w: 34; --r: 2 / 3"><img src="photos/photo-11-sm.jpg" alt="역광 속에서 입맞추는 두 사람" width="534" height="800" loading="lazy" decoding="async"></button>
-    <button type="button" data-photo class="scrap__photo" style="--x: 8; --y: 386; --w: 40; --r: 4 / 5"><img src="photos/photo-15-sm.jpg" alt="바닷가에서 신부를 뒤에서 안은 신랑" width="534" height="800" loading="lazy" decoding="async"></button>
-    <button type="button" data-photo class="scrap__photo" style="--x: 56; --y: 402; --w: 30; --r: 2 / 3"><img src="photos/photo-08-sm.jpg" alt="들판을 바라보는 신부의 뒷모습" width="534" height="800" loading="lazy" decoding="async"></button>
+    <button type="button" data-photo class="scrap__photo" style="--x: 14; --y: 380; --w: 30; --r: 2 / 3"><img src="photos/photo-08-sm.jpg" alt="들판을 바라보는 신부의 뒷모습" width="534" height="800" loading="lazy" decoding="async"></button>
+    <button type="button" data-photo class="scrap__photo" style="--x: 64; --y: 434; --w: 32; --r: 3 / 4"><img src="photos/photo-13-sm.jpg" alt="노을 지는 바닷가에 선 두 사람" width="534" height="800" loading="lazy" decoding="async"></button>
+    <button type="button" data-photo class="scrap__photo" style="--x: 6; --y: 440; --w: 56; --r: 4 / 3; --pos: 45% 50%"><img src="photos/photo-14-sm.jpg" alt="바닷가에서 마주 보며 걷는 두 사람" width="800" height="534" loading="lazy" decoding="async"></button>
+    <button type="button" data-photo class="scrap__photo" style="--x: 54; --y: 488; --w: 38; --r: 2 / 3"><img src="photos/photo-18-sm.jpg" alt="노을 진 바닷가에서 손을 맞잡고 춤추는 두 사람의 실루엣" width="534" height="800" loading="lazy" decoding="async"></button>
+    <button type="button" data-photo class="scrap__photo" style="--x: 8; --y: 494; --w: 40; --r: 4 / 5"><img src="photos/photo-15-sm.jpg" alt="바닷가에서 신부를 뒤에서 안은 신랑" width="534" height="800" loading="lazy" decoding="async"></button>
+    <button type="button" data-photo class="scrap__photo" style="--x: 24; --y: 558; --w: 44; --r: 3 / 4"><img src="photos/photo-19-sm.jpg" alt="해 질 녘 바닷가 풀밭에 기대어 앉은 두 사람" width="534" height="800" loading="lazy" decoding="async"></button>
   </div>
   <div class="scrap__viewer" id="photos-viewer" role="dialog" aria-modal="true" aria-label="사진 크게 보기" aria-describedby="photos-viewer-image" hidden>
     <img class="scrap__viewer-image" id="photos-viewer-image" alt="">
@@ -1527,9 +1541,6 @@
 
   <p class="prose">참석이 어려우신 분들을 위해<br>계좌번호를 적어 둡니다.</p>
 
-  <!-- The venue has no ATM; the nearest one is in the next building (the couple's words, 2026-12-13). -->
-  <p class="prose gift__atm">식장에는 ATM이 없어요.<br>계좌로 보내 주시거나 바로 옆 건물<br>세븐일레븐 강남포레스트점 ATM(걸어서 1분)을<br>이용해 주세요.</p>
-
   <p class="gift__toggles">
     <button class="crayon-toggle" type="button" data-side-toggle="groom" aria-expanded="true" aria-controls="gift-groom-accounts">신랑측</button>
     <button class="crayon-toggle" type="button" data-side-toggle="bride" aria-expanded="true" aria-controls="gift-bride-accounts">신부측</button>
@@ -1572,6 +1583,9 @@
       </li>
     </ul>
   </div>
+
+  <!-- The venue has no ATM; the nearest one is in the next building (the couple's words, 2026-12-13). -->
+  <p class="gift__atm">※ 식장에는 ATM이 없어요. 바로 옆 건물<br>세븐일레븐 강남포레스트점 ATM(걸어서 1분)을 이용해 주세요.</p>
 </section>
 
 <section class="section section--detail songs" aria-label="신청곡">
@@ -3350,6 +3364,9 @@
     const NAVER_MAP_SCRIPT_URL = 'https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=' + NAVER_MAP_CLIENT_ID;
     const VENUE_POSITION = { lat: 37.4826902, lng: 127.0943672 };
     const VENUE_NAME = '식물관PH';
+    // Shuttle stop in front of Sindonga Apartment, west of Suseo Station exit 1 (estimated from the user's map capture).
+    const SHUTTLE_POSITION = { lat: 37.48719, lng: 127.10051 };
+    const SHUTTLE_NAME = '셔틀버스 탑승';
     const MAP_ZOOM = 14;
     const LOAD_MARGIN = '600px 0px';
     const box = document.querySelector('.directions [data-naver-map]');
@@ -3394,17 +3411,22 @@
         mapDataControl: false,
       });
 
-      // Custom HTML marker: the label's tail tip sits on the anchor point at the venue position.
-      const label = document.createElement('div');
+      // Custom HTML marker: the label's tail tip sits on the anchor point at the given position.
+      const addPin = (pinPosition, name, className) => {
+        const label = document.createElement('div');
 
-      label.className = 'directions__pin';
-      label.textContent = VENUE_NAME;
+        label.className = className;
+        label.textContent = name;
 
-      new maps.Marker({
-        position,
-        map,
-        icon: { content: label, anchor: new maps.Point(0, 0) },
-      });
+        new maps.Marker({
+          position: pinPosition,
+          map,
+          icon: { content: label, anchor: new maps.Point(0, 0) },
+        });
+      };
+
+      addPin(position, VENUE_NAME, 'directions__pin');
+      addPin(new maps.LatLng(SHUTTLE_POSITION.lat, SHUTTLE_POSITION.lng), SHUTTLE_NAME, 'directions__pin directions__pin--line');
     };
 
     const handleScriptError = () => {

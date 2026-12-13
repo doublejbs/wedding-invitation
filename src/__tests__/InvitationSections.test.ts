@@ -213,7 +213,7 @@ describe('Invitation.html (built)', () => {
     const photosSection = builtDocument.querySelector('section[aria-label="사진"]');
 
     expect(photosSection?.querySelector('[data-scrap]')).not.toBeNull();
-    expect(photosSection?.querySelectorAll('button[data-photo]')).toHaveLength(14);
+    expect(photosSection?.querySelectorAll('button[data-photo]')).toHaveLength(18);
   });
 
   it('opens and closes the letter on black paper', () => {
@@ -320,7 +320,7 @@ describe('site/ (deploy build)', () => {
     const page = readFileSync(resolve(SITE_DIR, 'index.html'), 'utf-8');
     const smallNames = [...new Set([...page.matchAll(/photos\/(photo-\d{2})-sm\.jpg/g)].map((match) => match[1]))];
 
-    expect(smallNames.length).toBeGreaterThanOrEqual(14);
+    expect(smallNames.length).toBeGreaterThanOrEqual(18);
 
     smallNames.forEach((name) => {
       expect(existsSync(resolve(SITE_DIR, 'photos', `${name}-sm.jpg`)), `${name}-sm.jpg`).toBe(true);
@@ -330,7 +330,7 @@ describe('site/ (deploy build)', () => {
 
   it('shows the scrapbook page on the main page and ships no second page', () => {
     expect(siteDocument.querySelector('[data-scrap]')).not.toBeNull();
-    expect(siteDocument.querySelectorAll('button[data-photo]')).toHaveLength(14);
+    expect(siteDocument.querySelectorAll('button[data-photo]')).toHaveLength(18);
     expect(readFileSync(resolve(SITE_DIR, 'index.html'), 'utf-8')).not.toContain('box-shadow');
     expect(existsSync(resolve(SITE_DIR, 'mosaic.html'))).toBe(false);
   });
@@ -663,7 +663,7 @@ describe('GreetingCard.html', () => {
 });
 
 describe('PhotosScrapbook.html', () => {
-  const PHOTO_COUNT = 14;
+  const PHOTO_COUNT = 18;
 
   it('puts every photo on the page, each one a button with a description', () => {
     const section = mountSection('PhotosScrapbook.html');
@@ -1301,7 +1301,7 @@ describe('Directions.html', () => {
         keyboardShortcuts: false,
         zoomControl: true,
       });
-      expect(maps.Marker).toHaveBeenCalledTimes(1);
+      expect(maps.Marker).toHaveBeenCalledTimes(2);
 
       const [marker] = maps.Marker.mock.calls[0];
 
@@ -1326,6 +1326,27 @@ describe('Directions.html', () => {
       expect(content.textContent.trim()).toBe('식물관PH');
       expect(content.querySelector('script, img')).toBeNull();
       expect(marker.icon.anchor).toBeInstanceOf(maps.Point);
+    });
+
+    it('adds an outline pin for the shuttle stop at its own spot', () => {
+      vi.stubGlobal('IntersectionObserver', undefined);
+
+      mountSection('Directions.html');
+
+      const maps = stubNaverMaps();
+
+      findMapScripts()[0].dispatchEvent(new Event('load'));
+
+      const [marker] = maps.Marker.mock.calls[1];
+      const content = marker.icon?.content;
+
+      expect(marker.position).toMatchObject({ lat: 37.48719, lng: 127.10051 });
+      expect(marker.map).toBe(maps.Map.mock.instances[0]);
+      expect(content.textContent.trim()).toBe('셔틀버스 탑승');
+      expect(content.classList.contains('directions__pin')).toBe(true);
+      expect(content.classList.contains('directions__pin--line')).toBe(true);
+      expect(marker.icon.anchor).toBeInstanceOf(maps.Point);
+      expect(readStudy('Directions.html')).toMatch(/\.directions__pin--line \{[^}]*background: var\(--paper\);[^}]*border: 1px solid var\(--ink\);/);
     });
 
     it('draws the pin label as an ink pill with a small tail', () => {
@@ -1397,13 +1418,12 @@ describe('GiftAccounts.html', () => {
     const note = query('.gift__atm');
 
     expect(note.innerHTML.split('<br>').map((line) => line.trim())).toEqual([
-      '식장에는 ATM이 없어요.',
-      '계좌로 보내 주시거나 바로 옆 건물',
-      '세븐일레븐 강남포레스트점 ATM(걸어서 1분)을',
-      '이용해 주세요.',
+      '※ 식장에는 ATM이 없어요. 바로 옆 건물',
+      '세븐일레븐 강남포레스트점 ATM(걸어서 1분)을 이용해 주세요.',
     ]);
     expect(note.closest('[data-side-panel]')).toBeNull();
-    expect(section.querySelector('.gift__toggles')?.compareDocumentPosition(note)).toBe(Node.DOCUMENT_POSITION_PRECEDING);
+    expect(note.classList.contains('prose')).toBe(false);
+    expect(section.lastElementChild).toBe(note);
   });
 
   it("lists the bride's side as given, copying the digits only", () => {
