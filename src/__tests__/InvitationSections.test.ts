@@ -289,12 +289,9 @@ describe('site/ (deploy build)', () => {
     expect(readPngSize('og-image.png')).toEqual({ width: 1200, height: 630 });
   });
 
-  it('ships the guest-name handwriting font the page declares', () => {
-    const page = readFileSync(resolve(SITE_DIR, 'index.html'), 'utf-8');
-    const fonts = [...new Set([...page.matchAll(/fonts\/([\w.-]+\.woff2)/g)].map((match) => match[1]))];
-
-    expect(fonts).toEqual(['NanumYeoReumGeurSsi-ksx1001.woff2']);
-    expect(existsSync(resolve(SITE_DIR, 'fonts', fonts[0]))).toBe(true);
+  it('ships no bundled web fonts', () => {
+    expect(readFileSync(resolve(SITE_DIR, 'index.html'), 'utf-8')).not.toMatch(/fonts\/[\w.-]+\.woff2/);
+    expect(existsSync(resolve(SITE_DIR, 'fonts'))).toBe(false);
   });
 
   it('ships every section illustration the page shows', () => {
@@ -1585,7 +1582,7 @@ describe('guest name links (?k=)', () => {
     expect(kit.getShareUrl()).toBe(`${window.location.origin}/#snow`);
   });
 
-  it('writes "for 민지" by hand under the end of the cover title and loads the handwriting fonts only then', async () => {
+  it('writes "for" and under it 민지 below the cover title and loads the script font only then', async () => {
     visit('?k=mj7k2a');
     await mountCover();
 
@@ -1601,41 +1598,19 @@ describe('guest name links (?k=)', () => {
     const fontsHref = document.head.querySelector('link[data-guest-font]')?.getAttribute('href') ?? '';
 
     expect(fontsHref).toContain('Homemade+Apple');
-    expect(fontsHref).not.toContain('Dokdo');
+    expect(fontsHref).toContain('Archivo:wght@300');
+    expect(fontsHref).toContain('Noto+Sans+KR:wght@300');
   });
 
-  it('starts the note under ON in Homemade Apple and Nanum YeoReumGeurSsi, pushing the names row down only for a guest', () => {
+  it('centres the note under the title in ink: "for" in Homemade Apple, the name on its own line in the title typeface', () => {
     const source = readStudy('GreenhouseCover.html');
 
-    expect(source).toMatch(/\.title__for \{[^}]*top: 24%;[^}]*left: calc\(100% - 1\.9em\);[^}]*font-family: 'Homemade Apple', cursive;[^}]*font-size: 0\.96em;[^}]*transform-origin: left center;/);
-    expect(source).toMatch(/\.title__for-name \{[^}]*font-family: 'Nanum YeoReumGeurSsi', cursive;[^}]*font-size: 1\.95em;[^}]*-webkit-text-stroke: 0\.9px currentColor;/);
-    expect(source).toMatch(/@font-face \{[^}]*font-family: 'Nanum YeoReumGeurSsi';[^}]*src: url\('fonts\/NanumYeoReumGeurSsi-ksx1001\.woff2'\) format\('woff2'\);/);
-    expect(existsSync(resolve(STUDIES_DIR, 'fonts', 'NanumYeoReumGeurSsi-ksx1001.woff2'))).toBe(true);
-    expect(readStudy('fonts/README.md')).toContain('NAVER');
-    expect(source).toMatch(/\.title--guest \.title__names \{[^}]*margin-top: 2\.6em;/);
-  });
-
-  it('writes the guest note in the gold of the rings', () => {
-    expect(readStudy('GreenhouseCover.html')).toMatch(/\.title__for \{[^}]*color: #a8843a;/);
-  });
-
-  it('pulls a long note left just enough to stay on screen', async () => {
-    visit('?k=sb5t6v');
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-      // The note runs to 479px; the cover card ends at 390px.
-      const right = this.classList.contains('title__for') ? 479 : 390;
-
-      return { left: 0, right, top: 0, bottom: 0, width: right, height: 0, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
-    });
-    await mountCover();
-    await flushPromises();
-
-    // 479 - (390 - 8) = 97px too far right. jsdom rewrites calc(100% - 1.9em - 97px), so check its parts.
-    const left = query('.title__for').style.left;
-
-    expect(left).toContain('100%');
-    expect(left).toContain('1.9em');
-    expect(left).toContain('97px');
+    expect(source).toMatch(/\.title__for \{[^}]*display: block;[^}]*color: var\(--ink\);[^}]*font-family: 'Homemade Apple', cursive;[^}]*text-align: center;/);
+    expect(source).not.toMatch(/\.title__for \{[^}]*(position: absolute|transform:)/);
+    expect(source).toMatch(/\.title__for-name \{[^}]*display: block;[^}]*font-family: 'Archivo', var\(--korean\);[^}]*font-weight: 300;[^}]*white-space: nowrap;/);
+    expect(source).not.toContain('YeoReumGeurSsi');
+    expect(existsSync(resolve(STUDIES_DIR, 'fonts'))).toBe(false);
+    expect(source).toMatch(/\.title--guest \.title__names \{[^}]*margin-top: 0\.75em;/);
   });
 
   it('leaves the cover as it was without a name', async () => {
