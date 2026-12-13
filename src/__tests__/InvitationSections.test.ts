@@ -1945,6 +1945,7 @@ describe('SongRequest.html', () => {
     const source = readStudy('SongRequest.html');
 
     expect(section.querySelector('.songs__form img, .songs__wall img')).toBeNull();
+    expect(source).toMatch(/\.songs__form \{[^}]*width: var\(--sleeve-w\);[^}]*margin: 32px auto 0;/);
     expect(sleeve?.querySelector('.songs__script')?.textContent).toBe('Play our song');
     expect(sleeve?.querySelectorAll('input.field')).toHaveLength(3);
     expect(form.querySelector('.songs__disc')?.getAttribute('aria-hidden')).toBe('true');

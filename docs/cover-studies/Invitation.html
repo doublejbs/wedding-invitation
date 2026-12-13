@@ -1330,11 +1330,11 @@
     line-height: 1.45;
   }
 
-  /* The sleeve, 24px narrower than the column, and the record behind it: 80% of the sleeve, a third of the way in,
-     so at rest it stays on screen even at 320px wide. */
+  /* The sleeve, 24px narrower than the column, sits in the middle of the page; the record behind it (80% of the
+     sleeve, a third of the way in) peeks into the right margin and stays on screen even at 320px wide. */
   .songs__form {
     --sleeve-w: min(290px, calc(100vw - 72px));
-    max-width: 320px;
+    width: var(--sleeve-w);
     margin: 32px auto 0;
   }
 
