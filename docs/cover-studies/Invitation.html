@@ -1473,7 +1473,7 @@
   <ul class="directions__maps" aria-label="지도 앱으로 보기">
     <li><a class="pill pill--line" data-map="naver" href="https://naver.me/xk9mfJya" target="_blank" rel="noopener">네이버 지도</a></li>
     <li><a class="pill pill--line" data-map="kakao" href="https://kko.to/Z8DySGjjqT" target="_blank" rel="noopener">카카오맵</a></li>
-    <li data-map-app-only><a class="pill pill--line" data-map="tmap" href="tmap://search?name=%EC%8B%9D%EB%AC%BC%EA%B4%80PH">티맵</a></li>
+    <li data-map-app-only><a class="pill pill--line" data-map="tmap" href="https://tmap.life/74cc39ba" target="_blank" rel="noopener">티맵</a></li>
   </ul>
 
   <div class="directions__transit">
@@ -3283,7 +3283,7 @@
 </script>
 
 <script>
-  // TMAP opens only through its app link (tmap://), which errors on a computer. With a mouse-like pointer
+  // TMAP is a phone app and its share page only hands the place to the app, so it is no use on a computer. With a mouse-like pointer
   // its pill is hidden but kept in the DOM (the row stays centred); without matchMedia nothing changes.
   (() => {
     const DESKTOP_QUERY = '(hover: hover) and (pointer: fine)';
