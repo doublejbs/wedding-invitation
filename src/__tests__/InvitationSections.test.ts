@@ -28,7 +28,7 @@ const SECTION_TITLES: Record<string, string> = { 신청곡: '예식에서 함께
 
 const CENTRED_SECTIONS = ['오시는 길', '마음 전하실 곳'];
 
-const DARK_SECTIONS = ['인사말'];
+const DARK_SECTIONS: string[] = [];
 
 const readStudy = (fileName: string) => {
   return readFileSync(resolve(STUDIES_DIR, fileName), 'utf-8');
@@ -218,7 +218,7 @@ describe('Invitation.html (built)', () => {
     expect(photosSection?.querySelectorAll('button[data-photo]')).toHaveLength(18);
   });
 
-  it('opens and closes the letter on black paper', () => {
+  it('puts every section on the same paper: no black section', () => {
     const dark = [...builtDocument.querySelectorAll('main > section[data-tone="dark"]')].map((section) => {
       return section.getAttribute('aria-label');
     });
@@ -229,6 +229,17 @@ describe('Invitation.html (built)', () => {
   it('leaves the greeting and photos sections without a title', () => {
     expect(builtDocument.querySelector('section[aria-label="인사말"] .section-title')).toBeNull();
     expect(builtDocument.querySelector('section[aria-label="사진"] .section-title')).toBeNull();
+  });
+
+  it('puts the envelope layer after main, so the real cover comes first in the document', () => {
+    const envelope = builtDocument.querySelector<HTMLElement>('body > [data-envelope]');
+    const main = builtDocument.querySelector('body > main');
+
+    expect(envelope).not.toBeNull();
+    expect(envelope?.getAttribute('aria-label')).toBe('청첩장 봉투');
+    expect(main?.querySelector('[data-envelope]')).toBeNull();
+    expect((envelope?.compareDocumentPosition(main as Node) ?? 0) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+    expect(page.indexOf('const ENVELOPE')).toBeLessThan(page.indexOf('const CANVAS'));
   });
 
   it('inlines the shared kit exactly once and keeps no external kit references', () => {
@@ -352,8 +363,140 @@ describe('site/ (deploy build)', () => {
     });
   });
 
-  it('ships the stamp paper the greeting photo sits in', () => {
+  it('ships the stamp paper the envelope stamp sits in', () => {
     expect(readPngSize('textures/stamp-frame.png').width).toBeGreaterThan(400);
+  });
+});
+
+describe('EnvelopeIntro.html', () => {
+  const AUTO_OPEN_MS = 5000;
+
+  // Pull (0.32s) plus grow (0.55s), with room to spare.
+  const OPEN_ANIMATION_MS = 1000;
+
+  const COVER_MARKUP = '<section class="card" aria-label="커버"><h1 id="title">WEDDING INVITATION</h1><canvas id="greenhouse"></canvas></section>';
+
+  const stubReducedMotion = (matches: boolean) => {
+    vi.stubGlobal('matchMedia', () => ({ matches, addEventListener: () => {}, removeEventListener: () => {} }));
+  };
+
+  // The envelope layer, then a stand-in cover inside main, then the envelope script, as the built page has them.
+  const mountEnvelope = () => {
+    const source = readStudy('EnvelopeIntro.html');
+    const markup = source.match(/<div class="envelope"[\s\S]*<\/div>\s*(?=<script)/);
+    const script = source.match(/<script>([\s\S]*?)<\/script>/);
+
+    if (!markup || !script) {
+      throw new Error('EnvelopeIntro.html has no envelope layer or script');
+    }
+
+    document.body.innerHTML = `<main>${COVER_MARKUP}</main>${markup[0]}`;
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => ({ drawImage: () => {} }) as never);
+    runScript(script[1]);
+
+    return query('[data-envelope]');
+  };
+
+  const countOpenEvents = () => {
+    const opened = vi.fn();
+
+    document.addEventListener('envelopeopen', opened);
+
+    return opened;
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    stubReducedMotion(false);
+  });
+
+  afterEach(() => {
+    document.documentElement.style.overflow = '';
+  });
+
+  it('shows a closed white envelope with only the stamp on it and locks the page behind it', () => {
+    const envelope = mountEnvelope();
+    const sleeve = query<HTMLButtonElement>('button.envelope__sleeve');
+    const photos = [...envelope.querySelectorAll('.envelope__stamp img.envelope__photo')].map((photo) => photo.getAttribute('src'));
+
+    expect(envelope.dataset.state).toBe('closed');
+    expect(envelope.hasAttribute('data-ready')).toBe(true);
+    expect(document.documentElement.style.overflow).toBe('hidden');
+    expect(query('main').hasAttribute('inert')).toBe(true);
+    expect(sleeve.getAttribute('aria-label')).toBe('봉투 열기');
+    expect(query<HTMLImageElement>('.envelope__stamp img.envelope__frame').getAttribute('src')).toBe('textures/stamp-frame.png');
+    expect(photos).toEqual(['photos/photo-12.jpg', 'photos/photo-04.jpg']);
+    expect(sleeve.textContent?.trim()).toBe('');
+    expect(envelope.textContent).not.toMatch(/소중한|JINYONG|HARIM/);
+    expect(query('.envelope__hint').textContent?.trim()).toBe('봉투를 눌러 열어 보세요');
+  });
+
+  it('fills the insert with a copy of the real cover, hidden from screen readers and without duplicate ids', () => {
+    mountEnvelope();
+    const card = query('.envelope__card');
+
+    expect(card.getAttribute('aria-hidden')).toBe('true');
+    expect(card.querySelector('section.card h1')?.textContent).toBe('WEDDING INVITATION');
+    expect(card.querySelector('canvas')).not.toBeNull();
+    expect(card.querySelector('[id]')).toBeNull();
+    expect(document.querySelectorAll('#greenhouse')).toHaveLength(1);
+  });
+
+  it('opens by itself after five seconds of nothing, then hands the page back', async () => {
+    const opened = countOpenEvents();
+    const envelope = mountEnvelope();
+
+    await vi.advanceTimersByTimeAsync(AUTO_OPEN_MS - 1);
+
+    expect(envelope.dataset.state).toBe('closed');
+
+    await vi.advanceTimersByTimeAsync(1);
+
+    expect(envelope.dataset.state).toBe('opening');
+
+    await vi.advanceTimersByTimeAsync(OPEN_ANIMATION_MS);
+
+    expect(envelope.dataset.state).toBe('open');
+    expect(envelope.hidden).toBe(true);
+    expect(document.documentElement.style.overflow).toBe('');
+    expect(query('main').hasAttribute('inert')).toBe(false);
+    expect(opened).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens on a tap before the five seconds are up, and only once', async () => {
+    const opened = countOpenEvents();
+    const envelope = mountEnvelope();
+
+    await vi.advanceTimersByTimeAsync(1200);
+    query<HTMLButtonElement>('button.envelope__sleeve').click();
+
+    expect(envelope.dataset.state).toBe('opening');
+
+    query<HTMLButtonElement>('button.envelope__sleeve').click();
+    await vi.advanceTimersByTimeAsync(AUTO_OPEN_MS + OPEN_ANIMATION_MS);
+
+    expect(envelope.dataset.state).toBe('open');
+    expect(opened).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens at once, without the pull and grow, when motion is reduced', async () => {
+    stubReducedMotion(true);
+    const opened = countOpenEvents();
+    const envelope = mountEnvelope();
+
+    query<HTMLButtonElement>('button.envelope__sleeve').click();
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(envelope.dataset.state).toBe('open');
+    expect(opened).toHaveBeenCalledTimes(1);
+  });
+
+  it('remembers nothing between visits and steps aside on its own if its script never runs', () => {
+    const source = readStudy('EnvelopeIntro.html');
+
+    expect(source).not.toMatch(/localStorage|sessionStorage|document\.cookie/);
+    expect(source).toMatch(/\.envelope:not\(\[data-ready\]\) \{[^}]*animation: [^;]*6s/);
+    expect(source).not.toContain('box-shadow');
   });
 });
 
@@ -445,6 +588,27 @@ describe('GreenhouseCover.html', () => {
     await vi.advanceTimersByTimeAsync(20000);
 
     expect(canvas.dataset.intro).toBe('done');
+  });
+
+  it('waits for the envelope to open before the greenhouse grows, when the page has one', async () => {
+    document.body.innerHTML = '<div data-envelope data-ready data-state="closed"></div>';
+
+    const source = readStudy('GreenhouseCover.html');
+    const markup = source.match(/<main[\s\S]*<\/main>/)?.[0] ?? '';
+    const script = source.match(/<script>([\s\S]*?)<\/script>/)?.[1] ?? '';
+
+    document.body.insertAdjacentHTML('beforeend', markup);
+    runScript(script);
+    const gated = query<HTMLCanvasElement>('#greenhouse');
+
+    await vi.advanceTimersByTimeAsync(4000);
+
+    expect(gated.dataset.intro).toBe('waiting');
+
+    document.dispatchEvent(new Event('envelopeopen'));
+    await vi.advanceTimersByTimeAsync(100);
+
+    expect(gated.dataset.intro).toBe('playing');
   });
 
   it('keeps playing when the viewport only changes height, as mobile address bars do', async () => {
@@ -632,35 +796,27 @@ describe('GreenhouseCover.html weather', () => {
 });
 
 describe('GreetingCard.html', () => {
-  it('sets the two printed-cover photos inside the paper stamp, one above the other, on a black section', () => {
+  it('puts only the greeting on the page paper: no black, no stamp, no photo', () => {
     const section = mountSection('GreetingCard.html');
-    const stamps = document.querySelectorAll('[data-stamp]');
-    const frame = query<HTMLImageElement>('[data-stamp] img.greeting__frame');
-    const photos = [...document.querySelectorAll<HTMLImageElement>('[data-stamp] img.greeting__photo')];
-    const note = query('.greeting__note');
+    const source = readStudy('GreetingCard.html');
 
-    expect(section.dataset.tone).toBe('dark');
-    expect(stamps).toHaveLength(1);
-    expect(frame.getAttribute('src')).toBe('textures/stamp-frame.png');
-    expect(frame.getAttribute('alt')).toBe('');
-    expect(photos.map((photo) => photo.getAttribute('src'))).toEqual(['photos/photo-12.jpg', 'photos/photo-04.jpg']);
-
-    photos.forEach((photo) => {
-      expect(photo.getAttribute('alt')?.trim()).toBeTruthy();
-      expect(photo.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    });
-
-    expect(document.querySelector('[data-stamp-outline]')).toBeNull();
-    expect(readStudy('GreetingCard.html')).not.toMatch(/drop-shadow|box-shadow/);
+    expect(section.dataset.tone).toBeUndefined();
+    expect(section.classList.contains('section--dark')).toBe(false);
+    expect(section.querySelector('[data-stamp], img')).toBeNull();
+    expect(source).not.toMatch(/paper-black|stamp-frame|#000|background:/);
+    expect(source).not.toMatch(/drop-shadow|box-shadow/);
   });
 
-  it('holds only the stamps and the greeting: no title and no signature', () => {
+  it('holds only the greeting: no title and no signature', () => {
     const section = mountSection('GreetingCard.html');
+    const note = query('.greeting__note');
 
+    expect(section.children).toHaveLength(1);
+    expect(section.firstElementChild).toBe(note);
+    expect(note.classList.contains('prose')).toBe(true);
     expect(section.querySelector('.section-title')).toBeNull();
     expect(section.querySelector('[data-signature]')).toBeNull();
     expect(section.textContent).not.toContain('드림');
-    expect(section.lastElementChild).toBe(query('.greeting__note'));
   });
 });
 
