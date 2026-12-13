@@ -1,0 +1,197 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>진용·하림 신청곡</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500&family=Noto+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="SectionKit.css">
+<style>
+  /* Song request (docs/SectionsSpec.md 2-8): the last section, on white paper. A record drawing, the title, one
+     sentence, three crayon lines (title, artist, sender) and one send pill. Each song is kept in a Google Sheet. */
+
+  .songs__form {
+    margin: 24px auto 0;
+    max-width: 300px;
+    text-align: center;
+  }
+
+  .songs__row + .songs__row {
+    margin-top: 14px;
+  }
+
+  .songs__row .label {
+    display: block;
+    line-height: 1.6;
+  }
+
+  .songs .field {
+    text-align: center;
+  }
+
+  .songs__send {
+    margin-top: 28px;
+  }
+
+  .songs__result {
+    margin: 18px 0 0;
+    min-height: 1.6em;
+  }
+</style>
+
+<section class="section section--detail songs" aria-label="신청곡">
+  <img class="section-art" src="illustrations/record.png" width="720" height="450" alt="" loading="lazy" decoding="async">
+  <h2 class="section-title">신청곡</h2>
+
+  <p class="prose">예식에서 함께 듣고 싶은 노래를<br>남겨 주세요.</p>
+
+  <form class="songs__form" data-songs method="post" action="#" novalidate>
+    <p class="songs__row">
+      <label class="label" for="song-title">곡 제목</label>
+      <input class="field" id="song-title" name="title" type="text" maxlength="100" autocomplete="off" enterkeyhint="next">
+    </p>
+    <p class="songs__row">
+      <label class="label" for="song-artist">가수</label>
+      <input class="field" id="song-artist" name="artist" type="text" maxlength="100" autocomplete="off" enterkeyhint="next">
+    </p>
+    <p class="songs__row">
+      <label class="label" for="song-from">보내는 분</label>
+      <input class="field" id="song-from" name="from" type="text" maxlength="100" autocomplete="name" enterkeyhint="send">
+    </p>
+
+    <p class="songs__send">
+      <button class="pill" type="submit" disabled>보내기</button>
+    </p>
+
+    <!-- No live role: the sentence is read out once, when it takes focus. -->
+    <p class="prose songs__result" data-songs-result tabindex="-1"></p>
+  </form>
+</section>
+
+<script src="SectionKit.js"></script>
+<script>
+  // Sends each song to the couple's Google Sheet through an Apps Script web app (scripts/SongSheet.gs).
+  // Until SONGS_ENDPOINT holds the deployed web app URL (…/exec), nothing is saved and the guest is told so.
+  (() => {
+    const SONGS_ENDPOINT = 'https://script.google.com/macros/s/AKfycby5uPphorZGwpQPQkhopi-B9BdUXKFPFq1YCzJU0a2vKlK5vIUAPfgd6n0QSfDyDN4Quw/exec';
+    const SEND_TIMEOUT_MS = 10000;
+    const SENT_TEXT = '신청곡이 전해졌어요. 고맙습니다.';
+    const ERROR_TEXT = '보내지 못했어요. 잠시 뒤 다시 보내 주세요.';
+    const PREVIEW_TEXT = '시안이라 아직 저장되지는 않아요.';
+
+    const form = document.querySelector('form[data-songs]');
+
+    if (!form) {
+      return;
+    }
+
+    const titleInput = form.querySelector('input[name="title"]');
+    const artistInput = form.querySelector('input[name="artist"]');
+    const fromInput = form.querySelector('input[name="from"]');
+    const submitButton = form.querySelector('button[type="submit"]');
+    const result = form.querySelector('[data-songs-result]');
+    let isSending = false;
+
+    // Trimmed, inner runs of whitespace folded to one space (the sheet script cleans values the same way).
+    const readText = (input) => {
+      return input ? input.value.trim().replace(/\s+/g, ' ') : '';
+    };
+
+    // Shown in place and focused, so a screen reader reads it once.
+    const showResult = (text) => {
+      if (!result) {
+        return;
+      }
+
+      result.textContent = text;
+      result.focus();
+    };
+
+    // Apps Script cannot answer a CORS preflight, so the JSON goes as text/plain (a simple request).
+    // A stalled connection is cut after SEND_TIMEOUT_MS so the guest can try again.
+    const send = async (payload) => {
+      const controller = typeof AbortController === 'function' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), SEND_TIMEOUT_MS) : 0;
+
+      try {
+        const response = await fetch(SONGS_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          signal: controller ? controller.signal : undefined,
+        });
+
+        if (!response.ok) {
+          throw new Error(`Song request failed: ${response.status}`);
+        }
+
+        // Apps Script answers 200 even when it could not write, so the body says whether it did.
+        const body = await response.json();
+
+        if (!body || body.ok !== true) {
+          throw new Error('Song was not saved');
+        }
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+
+    const handleTitleInput = () => {
+      if (titleInput) {
+        titleInput.removeAttribute('aria-invalid');
+      }
+    };
+
+    const handleSubmit = async (event) => {
+      event.preventDefault();
+
+      if (isSending || !titleInput) {
+        return;
+      }
+
+      const payload = { title: readText(titleInput), artist: readText(artistInput), from: readText(fromInput) };
+
+      // Only the title is needed: an empty one turns its line red and keeps the focus there.
+      if (!payload.title) {
+        titleInput.setAttribute('aria-invalid', 'true');
+        titleInput.focus();
+
+        return;
+      }
+
+      if (!SONGS_ENDPOINT) {
+        showResult(PREVIEW_TEXT);
+
+        return;
+      }
+
+      isSending = true;
+
+      if (submitButton) {
+        submitButton.disabled = true;
+      }
+
+      try {
+        await send(payload);
+        form.reset();
+        showResult(SENT_TEXT);
+      } catch {
+        showResult(ERROR_TEXT);
+      } finally {
+        isSending = false;
+
+        if (submitButton) {
+          submitButton.disabled = false;
+        }
+      }
+    };
+
+    titleInput?.addEventListener('input', handleTitleInput);
+    form.addEventListener('submit', handleSubmit);
+
+    // The send pill ships disabled so a page without script cannot submit the form.
+    if (submitButton) {
+      submitButton.disabled = false;
+    }
+  })();
+</script>

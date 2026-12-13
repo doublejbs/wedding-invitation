@@ -19,9 +19,9 @@ const ORIGINAL_CLIPBOARD = Object.getOwnPropertyDescriptor(navigator, 'clipboard
 
 const COPY_FEEDBACK_MS = 2000;
 
-const SECTION_ORDER = ['커버', '인사말', '두 사람', '사진', '예식 안내', '오시는 길', '마음 전하실 곳', '마무리'];
+const SECTION_ORDER = ['커버', '인사말', '두 사람', '사진', '예식 안내', '오시는 길', '마음 전하실 곳', '신청곡', '마무리'];
 
-const TITLED_SECTIONS = ['오시는 길', '마음 전하실 곳'];
+const TITLED_SECTIONS = ['오시는 길', '마음 전하실 곳', '신청곡'];
 
 const CENTRED_SECTIONS = ['오시는 길', '마음 전하실 곳', '마무리'];
 
@@ -201,7 +201,8 @@ describe('Invitation.html (built)', () => {
     expect(readStudy('Closing.html')).toMatch(/\.closing__share \{[^}]*flex-direction: column;[^}]*align-items: center;/);
     expect(readClasses('a[data-add-calendar]')).toEqual(['pill']);
     expect(readClasses('button[data-share]')).toEqual(['pill']);
-    expect(readClasses('button[data-copy-url]')).toEqual(['pill pill--line']);
+    expect(readClasses('button[data-copy-url]')).toEqual([]);
+    expect(readClasses('form[data-songs] button[type="submit"]')).toEqual(['pill']);
     expect(readClasses('a[data-map]')).toEqual(['pill pill--line', 'pill pill--line', 'pill pill--line']);
     builtDocument.querySelectorAll('button[data-copy]').forEach((button) => {
       expect(button.classList.contains('crayon-link'), button.getAttribute('data-copy') ?? '').toBe(true);
@@ -298,7 +299,7 @@ describe('site/ (deploy build)', () => {
     const page = readFileSync(resolve(SITE_DIR, 'index.html'), 'utf-8');
     const names = [...new Set([...page.matchAll(/illustrations\/([\w-]+\.png)/g)].map((match) => match[1]))];
 
-    expect(names.sort()).toEqual(['arch.png', 'envelope.png', 'greenhouse.png']);
+    expect(names.sort()).toEqual(['arch.png', 'envelope.png', 'greenhouse.png', 'record.png']);
     names.forEach((name) => {
       expect(existsSync(resolve(SITE_DIR, 'illustrations', name)), name).toBe(true);
     });
@@ -1007,6 +1008,7 @@ describe('section illustrations', () => {
     ['CeremonyInfo.html', 'arch', '.ceremony__when'],
     ['Directions.html', 'greenhouse', '.section-title'],
     ['GiftAccounts.html', 'envelope', '.section-title'],
+    ['SongRequest.html', 'record', '.section-title'],
   ];
 
   it.each(OPENING_ART)('%s opens with the %s drawing right above its first line', (file, name, firstLine) => {
@@ -1057,7 +1059,7 @@ describe('PhotosScrapbook.html frames', () => {
 });
 
 describe('Directions.html', () => {
-  it('lists subway, parking and shuttle bus in the words the couple gave', () => {
+  it('lists subway, parking, shuttle bus and walking in the words the couple gave', () => {
     const section = mountSection('Directions.html');
     const items = [...section.querySelectorAll('.directions__item')].map((item) => {
       return {
@@ -1068,8 +1070,8 @@ describe('Directions.html', () => {
 
     expect(items).toEqual([
       { label: '지하철', text: '수서역 하차 후 3호선, 수인분당선 1번 출구앞 셔틀버스 이용' },
-      { label: '주차', text: '수서역 1번 출구 공영주차장 이용 후셔틀버스 탑승 (무료 주차권은 축의대에서 수령)' },
-      { label: '셔틀버스', text: '수서역 1번 출구 신동아 아파트 앞 탑승' },
+      { label: '주차', text: '수서역 1번 출구 공영주차장 이용 후셔틀버스 탑승※ 무료 주차권은 축의대에서 받아가세요' },
+      { label: '셔틀버스', text: '수서역 1번 출구 신동아 아파트 앞 탑승오후 4시 ~ 7시 20분 운행' },
       { label: '도보', text: '수서역에서 걸어서 12분' },
     ]);
     expect(section.textContent).not.toContain('○');
@@ -1390,6 +1392,36 @@ describe('Directions.html', () => {
 });
 
 describe('GiftAccounts.html', () => {
+  it('tells guests there is no ATM at the venue and points to the one next door', () => {
+    const section = mountSection('GiftAccounts.html');
+    const note = query('.gift__atm');
+
+    expect(note.innerHTML.split('<br>').map((line) => line.trim())).toEqual([
+      '식장에는 ATM이 없어요.',
+      '계좌로 보내 주시거나 바로 옆 건물',
+      '세븐일레븐 강남포레스트점 ATM(걸어서 1분)을',
+      '이용해 주세요.',
+    ]);
+    expect(note.closest('[data-side-panel]')).toBeNull();
+    expect(section.querySelector('.gift__toggles')?.compareDocumentPosition(note)).toBe(Node.DOCUMENT_POSITION_PRECEDING);
+  });
+
+  it("lists the bride's side as given, copying the digits only", () => {
+    mountSection('GiftAccounts.html');
+
+    const accounts = [...document.querySelectorAll('[data-side-panel="bride"] .gift__account')].map((account) => {
+      const button = account.querySelector('button');
+
+      return [account.querySelector('.label')?.textContent?.trim(), button?.textContent?.trim(), button?.getAttribute('data-copy')];
+    });
+
+    expect(accounts).toEqual([
+      ['신부 장하림', '우리은행 1002183201818', '1002183201818'],
+      ['아버지 장영인', '신한은행 110133549445', '110133549445'],
+      ['어머니 김혜숙', '농협은행 10009052387320', '10009052387320'],
+    ]);
+  });
+
   it('starts folded and opens one side at a time', () => {
     mountSection('GiftAccounts.html');
 
@@ -1448,11 +1480,10 @@ describe('RSVP section removed (docs/SectionsSpec.md 2-6)', () => {
     });
   });
 
-  it('keeps no choice, field or end-drawing styles in the kit', () => {
+  it('keeps no choice or end-drawing styles in the kit (the field is back for the song request only)', () => {
     const kit = readStudy('SectionKit.css');
 
     expect(kit).not.toMatch(/\n\.choice[\s.{:]/);
-    expect(kit).not.toMatch(/\n\.field[\s.{:[]/);
     expect(kit).not.toContain('.section-art--end');
   });
 
@@ -1626,7 +1657,7 @@ describe('guest name links (?k=)', () => {
 
     visit('?k=mj7k2a');
     mountSection('Closing.html');
-    query<HTMLButtonElement>('button[data-copy-url]').click();
+    query<HTMLButtonElement>('button[data-share]').click();
     await flushPromises();
 
     expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/`);
@@ -1634,26 +1665,30 @@ describe('guest name links (?k=)', () => {
 });
 
 describe('Closing.html', () => {
-  it('copies the invitation address', async () => {
+  it('copies the invitation address with the same button where there is no share sheet', async () => {
     const writeText = stubClipboard();
 
     mountSection('Closing.html');
 
-    const copyLink = query<HTMLButtonElement>('button[data-copy-url]');
+    const share = query<HTMLButtonElement>('button[data-share]');
 
-    copyLink.click();
+    expect(typeof navigator.share).not.toBe('function');
+    expect(share.hidden).toBe(false);
+    share.click();
     await flushPromises();
 
     expect(writeText).toHaveBeenCalledWith(window.location.href);
-    expect(copyLink.textContent).toContain(COPIED_LABEL);
+    expect(share.textContent).toContain(COPIED_LABEL);
   });
 
-  it('closes on one stamp with photo 06, without a title or a drawing', () => {
+  it('keeps only the share button: no stamp, closing words, copy button, title or drawing', () => {
     const section = mountSection('Closing.html');
-    const images = [...section.querySelectorAll('[data-stamp] img')].map((image) => image.getAttribute('src'));
 
-    expect(images).toEqual(['textures/stamp-frame.png', 'photos/photo-06-sm.jpg']);
-    expect(section.querySelector('.section-title, [data-illustration]')).toBeNull();
+    expect(section.querySelectorAll('button')).toHaveLength(1);
+    expect(section.querySelector('[data-stamp], img, .prose, .pill--line, .section-title, .section-art')).toBeNull();
+    // The markup has no copy pill of its own; only the script lends the share pill data-copy-url when needed.
+    expect(readStudy('Closing.html')).not.toMatch(/<button[^>]*data-copy-url/);
+    expect(section.textContent?.replace(/\s+/g, ' ').trim()).toBe('청첩장 보내기');
   });
 
   it('offers a share action and does not repeat the names', () => {
@@ -1661,5 +1696,124 @@ describe('Closing.html', () => {
 
     expect(document.querySelector('button[data-share]')).not.toBeNull();
     expect(section.textContent).not.toMatch(/Jinyong|Harim|진용|하림/);
+  });
+});
+
+describe('SongRequest.html', () => {
+  const ENDPOINT = 'https://script.example.test/exec';
+
+  // Mounts the section with SONGS_ENDPOINT set, as it is once the Apps Script is deployed.
+  const mountSongs = (endpoint: string) => {
+    const source = readStudy('SongRequest.html');
+    const markup = source.match(/<section[\s\S]*<\/section>/);
+
+    if (!markup) {
+      throw new Error('SongRequest.html has no <section> element');
+    }
+
+    document.body.innerHTML = markup[0];
+    runScript(readStudy('SectionKit.js'));
+    [...source.matchAll(/<script>([\s\S]*?)<\/script>/g)].forEach((script) => {
+      runScript(script[1].replace(/const SONGS_ENDPOINT = '[^']*';/, `const SONGS_ENDPOINT = '${endpoint}';`));
+    });
+
+    return document.body.firstElementChild as HTMLElement;
+  };
+
+  const fill = (title: string, artist = '', from = '') => {
+    query<HTMLInputElement>('#song-title').value = title;
+    query<HTMLInputElement>('#song-artist').value = artist;
+    query<HTMLInputElement>('#song-from').value = from;
+  };
+
+  const submit = () => {
+    query<HTMLFormElement>('form[data-songs]').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  };
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('asks for a song with three crayon lines and one send pill, title first', () => {
+    const section = mountSection('SongRequest.html');
+    const labels = [...section.querySelectorAll('form label')].map((label) => label.textContent?.trim());
+
+    expect(section.querySelector('h2.section-title')?.textContent).toBe('신청곡');
+    expect(section.querySelector('.prose')?.innerHTML.split('<br>').map((line) => line.trim())).toEqual(['예식에서 함께 듣고 싶은 노래를', '남겨 주세요.']);
+    expect(labels).toEqual(['곡 제목', '가수', '보내는 분']);
+    expect([...section.querySelectorAll('input.field')].map((input) => input.getAttribute('name'))).toEqual(['title', 'artist', 'from']);
+    expect(section.textContent).not.toContain('*');
+    expect(query<HTMLButtonElement>('form[data-songs] button[type="submit"]').disabled).toBe(false);
+    expect(readStudy('SongRequest.html')).toContain('<button class="pill" type="submit" disabled>보내기</button>');
+    expect(readStudy('SectionKit.css')).toMatch(/\n\.field \{[^}]*font-size: max\(16px, 1em\);[^}]*background-image: var\(--crayon-underline\);/);
+  });
+
+  it('marks an empty title in red and keeps the focus there, sending nothing', () => {
+    const fetchSpy = vi.fn();
+
+    vi.stubGlobal('fetch', fetchSpy);
+    mountSongs(ENDPOINT);
+    fill('   ', '아이유');
+    submit();
+
+    const title = query<HTMLInputElement>('#song-title');
+
+    expect(title.getAttribute('aria-invalid')).toBe('true');
+    expect(document.activeElement).toBe(title);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('says it is only a draft while no sheet address is set', async () => {
+    mountSongs('');
+    fill('너의 의미', '아이유');
+    submit();
+    await flushPromises();
+
+    expect(query('[data-songs-result]').textContent).toBe('시안이라 아직 저장되지는 않아요.');
+  });
+
+  it('sends the song to the sheet as plain text, thanks the guest and clears the lines for another', async () => {
+    const fetchSpy = vi.fn(async () => ({ ok: true, json: async () => ({ ok: true }) }));
+
+    vi.stubGlobal('fetch', fetchSpy);
+    mountSongs(ENDPOINT);
+    fill('  너의   의미 ', '아이유', '민지');
+    submit();
+    await flushPromises();
+
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+
+    const [url, init] = fetchSpy.mock.calls[0] as unknown as [string, RequestInit];
+
+    expect(url).toBe(ENDPOINT);
+    expect(init.method).toBe('POST');
+    expect((init.headers as Record<string, string>)['Content-Type']).toBe('text/plain;charset=utf-8');
+    expect(JSON.parse(String(init.body))).toEqual({ title: '너의 의미', artist: '아이유', from: '민지' });
+    expect(query('[data-songs-result]').textContent).toBe('신청곡이 전해졌어요. 고맙습니다.');
+    expect(query<HTMLInputElement>('#song-title').value).toBe('');
+    expect(query<HTMLInputElement>('#song-artist').value).toBe('');
+  });
+
+  it('says so when the sheet did not take the song', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ ok: false }) })));
+    mountSongs(ENDPOINT);
+    fill('너의 의미');
+    submit();
+    await flushPromises();
+
+    expect(query('[data-songs-result]').textContent).toBe('보내지 못했어요. 잠시 뒤 다시 보내 주세요.');
+    expect(query<HTMLInputElement>('#song-title').value).toBe('너의 의미');
+  });
+
+  it("sends to the couple's deployed Apps Script web app", () => {
+    expect(readStudy('SongRequest.html')).toMatch(/const SONGS_ENDPOINT = 'https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec';/);
+  });
+
+  it('keeps the Apps Script that writes one row per song', () => {
+    const script = readFileSync(resolve(process.cwd(), 'scripts/SongSheet.gs'), 'utf-8');
+
+    expect(script).toContain("const SHEET_NAME = '신청곡';");
+    expect(script).toContain("const HEADERS = ['받은 시각', '곡 제목', '가수', '보내는 분'];");
+    expect(script).toMatch(/function doPost\(e\)/);
   });
 });

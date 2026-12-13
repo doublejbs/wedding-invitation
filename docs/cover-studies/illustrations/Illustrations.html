@@ -78,6 +78,29 @@ const SCENES = {
     CONTEXT.beginPath(); CONTEXT.moveTo(72, 62); CONTEXT.lineTo(120, 100); CONTEXT.lineTo(168, 62); fillCrayon(IVORY, 30, r, EDGE);
     CONTEXT.beginPath(); CONTEXT.arc(120, 100, 6, 0, Math.PI * 2); fillCrayon(BLOOMS[1], 6, r, null);
   },
+  'record'() { // a vinyl record with a red label, a sprig tucked under it and two music notes (song request)
+    const r = createRandom(61), cx = 112, cy = 80, radius = 56;
+    put('leaf', 70, 122, 30, { angle: 2.2, color: GREENS[0] }); put('leaf', 58, 112, 26, { angle: 1.6, color: GREENS[2] }); put('leaf', 82, 128, 24, { angle: 2.8, color: GREENS[4] });
+    CONTEXT.beginPath(); CONTEXT.arc(cx, cy, radius, 0, Math.PI * 2); fillCrayon('#2b2a28', radius, r, null);
+    // grooves: a few faint rings, drawn as wobbly crayon circles
+    for (const ring of [48, 40, 32]) {
+      CONTEXT.save(); CONTEXT.globalAlpha = .35; CONTEXT.strokeStyle = '#6b6a66'; CONTEXT.lineWidth = .9;
+      CONTEXT.beginPath(); CONTEXT.ellipse(cx + (r() - .5), cy + (r() - .5), ring, ring * .99, r(), 0, Math.PI * 2); CONTEXT.stroke(); CONTEXT.restore();
+    }
+    CONTEXT.save(); CONTEXT.globalAlpha = .5; CONTEXT.strokeStyle = '#f3efe4'; CONTEXT.lineWidth = 2; CONTEXT.lineCap = 'round';
+    CONTEXT.beginPath(); CONTEXT.arc(cx, cy, 44, -2.4, -1.7); CONTEXT.stroke(); CONTEXT.restore();
+    CONTEXT.beginPath(); CONTEXT.arc(cx, cy, 18, 0, Math.PI * 2); fillCrayon(BLOOMS[1], 18, r, null);
+    CONTEXT.beginPath(); CONTEXT.arc(cx, cy, 3, 0, Math.PI * 2); fillCrayon(IVORY, 3, r, null);
+    put('bloom', 78, 116, 16, { color: BLOOMS[0] }); put('bloom', 94, 126, 12, { color: BLOOMS[3] }); put('bloom', 64, 128, 10, { color: IVORY });
+    // two music notes in the greenhouse frame's grey, like the crayon lines elsewhere
+    const note = (x, y, s) => {
+      CONTEXT.save(); CONTEXT.translate(x, y); CONTEXT.rotate(-.25);
+      CONTEXT.beginPath(); CONTEXT.ellipse(0, 0, 5 * s, 3.6 * s, -.4, 0, Math.PI * 2); fillCrayon(FRAME_COLOR, 5 * s, r, null);
+      crayonLine(4.4 * s, -1 * s, 4.4 * s, -22 * s, 1.6, FRAME_COLOR, r); crayonLine(4.4 * s, -22 * s, 11 * s, -16 * s, 1.6, FRAME_COLOR, r);
+      CONTEXT.restore();
+    };
+    note(184, 54, 1.1); note(200, 88, .85);
+  },
 };
 
 const scene = SCENES[new URLSearchParams(location.search).get('n')];

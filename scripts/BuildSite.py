@@ -160,3 +160,7 @@ for name in SHARE_FILES:
     shutil.copy(SHARE / name, SITE / name)
 
 print(f'site/{" + site/".join(documents)} + {len(used)} photos + {len(textures)} textures + {len(illustrations)} illustrations + {len(SHARE_FILES)} share files')
+
+# The song request saves nothing until its Apps Script address is filled in (docs/SectionsSpec.md 2-8).
+if re.search(r"const SONGS_ENDPOINT = '';", (STUDIES / 'SongRequest.html').read_text(encoding='utf-8')):
+    print("경고: SongRequest.html의 SONGS_ENDPOINT가 비어 있습니다. 이대로 배포하면 신청곡이 저장되지 않고 '시안이라 아직 저장되지는 않아요.'가 보입니다.")
