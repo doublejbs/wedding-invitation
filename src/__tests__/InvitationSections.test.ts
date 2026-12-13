@@ -1292,7 +1292,7 @@ describe('Directions.html', () => {
       const [target, options] = maps.Map.mock.calls[0];
 
       expect(target).toBe(box);
-      expect(options.center).toMatchObject({ lat: 37.48745, lng: 127.10175 });
+      expect(options.center).toMatchObject({ lat: 37.48645, lng: 127.10045 });
       expect(options).toMatchObject({
         zoom: 15,
         draggable: false,
@@ -1301,7 +1301,7 @@ describe('Directions.html', () => {
         keyboardShortcuts: false,
         zoomControl: true,
       });
-      expect(maps.Marker).toHaveBeenCalledTimes(2);
+      expect(maps.Marker).toHaveBeenCalledTimes(3);
 
       const [marker] = maps.Marker.mock.calls[0];
 
@@ -1347,6 +1347,27 @@ describe('Directions.html', () => {
       expect(content.classList.contains('directions__pin--line')).toBe(true);
       expect(marker.icon.anchor).toBeInstanceOf(maps.Point);
       expect(readStudy('Directions.html')).toMatch(/\.directions__pin--line \{[^}]*background: var\(--paper\);[^}]*border: 1px solid var\(--ink\);/);
+    });
+
+    it('adds an outline pin for the parking lot, its pill hanging below the spot', () => {
+      vi.stubGlobal('IntersectionObserver', undefined);
+
+      mountSection('Directions.html');
+
+      const maps = stubNaverMaps();
+
+      findMapScripts()[0].dispatchEvent(new Event('load'));
+
+      expect(maps.Marker.mock.calls).toHaveLength(3);
+
+      const [marker] = maps.Marker.mock.calls[2];
+      const content = marker.icon?.content;
+
+      expect(marker.position).toMatchObject({ lat: 37.4875435, lng: 127.1004975 });
+      expect(content.textContent.trim()).toBe('주차장');
+      expect(content.classList.contains('directions__pin--line')).toBe(true);
+      expect(content.classList.contains('directions__pin--below')).toBe(true);
+      expect(readStudy('Directions.html')).toMatch(/\.directions__pin--below \{[^}]*transform: translate\(-50%, 6px\);/);
     });
 
     it('draws the pin label as an ink pill with a small tail', () => {
@@ -1418,7 +1439,8 @@ describe('GiftAccounts.html', () => {
     const note = query('.gift__atm');
 
     expect(note.innerHTML.split('<br>').map((line) => line.trim())).toEqual([
-      '※ 식장에는 ATM이 없어요. 바로 옆 건물',
+      '※ 식장에는 ATM이 없어요.',
+      '바로 옆 건물',
       '세븐일레븐 강남포레스트점 ATM(걸어서 1분)을 이용해 주세요.',
     ]);
     expect(note.closest('[data-side-panel]')).toBeNull();
@@ -1768,7 +1790,7 @@ describe('SongRequest.html', () => {
     const labels = [...section.querySelectorAll('form label')].map((label) => label.textContent?.trim());
 
     expect(section.querySelector('h2.section-title')?.textContent).toBe('신청곡');
-    expect(section.querySelector('.prose')?.innerHTML.split('<br>').map((line) => line.trim())).toEqual(['예식에서 함께 듣고 싶은 노래를', '남겨 주세요.']);
+    expect(section.querySelector('.prose')?.innerHTML.trim()).toBe('예식에서 함께 듣고 싶은 노래를 남겨 주세요.');
     expect(labels).toEqual(['곡 제목', '가수', '보내는 분']);
     expect([...section.querySelectorAll('input.field')].map((input) => input.getAttribute('name'))).toEqual(['title', 'artist', 'from']);
     expect(section.textContent).not.toContain('*');
