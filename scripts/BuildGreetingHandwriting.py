@@ -1,12 +1,15 @@
 """Tidy the greeting handwriting and cut it out (docs/SectionsSpec.md 2-1).
 
-Usage: python3 scripts/BuildGreetingHandwriting.py [source.png] [output.png] [preview.png]
-Defaults: docs/cover-studies/handwriting-source/greeting-original.png -> docs/cover-studies/illustrations/greeting.png
+Usage: python3 scripts/BuildGreetingHandwriting.py [source.png] [output.png] [preview.png] [signature.png]
+Defaults: docs/cover-studies/handwriting-source/greeting-original.png (+ signature-original.png)
+          -> docs/cover-studies/illustrations/greeting.png
 Needs numpy, scipy and Pillow.
 
 The letters keep their shapes. Each line is straightened, the words of a line share one middle line (a period sits
 on the bottom instead), the gaps between words and between lines are made even, the stroke edges are smoothed,
 and the paper is cut away: ink colour #161616 on a transparent background.
+The sign-off ("진용, 하림 드림", written separately) is tidied the same way, sized a little smaller than the body
+words with the same stroke weight, and set right-aligned under the last line.
 """
 import pathlib
 import sys
@@ -16,10 +19,11 @@ from PIL import Image
 from scipy import ndimage
 
 STUDIES = pathlib.Path(__file__).resolve().parent.parent / 'docs' / 'cover-studies'
-ARGS = sys.argv[1:] + [None] * 3
+ARGS = sys.argv[1:] + [None] * 4
 SRC = ARGS[0] or STUDIES / 'handwriting-source' / 'greeting-original.png'
 OUT = ARGS[1] or STUDIES / 'illustrations' / 'greeting.png'
 PREVIEW = ARGS[2]
+SIGNATURE = ARGS[3] or STUDIES / 'handwriting-source' / 'signature-original.png'
 im = Image.open(SRC).convert('RGBA')
 bg = Image.new('RGBA', im.size, (255, 255, 255, 255)); bg.alpha_composite(im)
 g = np.asarray(bg.convert('L')).astype(np.float32) / 255.0
@@ -116,14 +120,68 @@ for pieces in lines:
         x += p.shape[1] + WORD_GAP
     line_imgs.append(canvas)
 
+# 3b. sign-off: words on one middle line, the comma on the bottom right after the first word, right-aligned
+SIGN_RATIO = 0.85          # sign-off words a little smaller than the body words
+SIGN_GAP = 110             # space above the sign-off (more than a line gap, so it reads as a sign-off)
+body_h = float(np.median([p.shape[0] for pieces in lines for p, _ in pieces if p.shape[0] > 40]))
+
+def stroke(a):
+    m = a > 0.35
+    d = ndimage.distance_transform_edt(m)
+    return float(np.median(d[(d == ndimage.maximum_filter(d, 3)) & m]) * 2)
+
+sim = Image.open(SIGNATURE).convert('RGBA')
+sbg = Image.new('RGBA', sim.size, (255, 255, 255, 255)); sbg.alpha_composite(sim)
+sink = crop(np.clip((0.85 - np.asarray(sbg.convert('L')).astype(np.float32) / 255.0) / 0.6, 0, 1))
+cols = (sink > 0.3).sum(0) > 0
+spieces, s0 = [], None
+for x, v in enumerate(list(cols) + [False] * 40):
+    if v:
+        if s0 is None: s0 = x
+        gap = 0; e = x
+    elif s0 is not None:
+        gap += 1
+        if gap >= 25:
+            w = sink[:, s0:e + 1]
+            ys = np.nonzero((w > 0.3).sum(1))[0]
+            spieces.append(w[ys.min():ys.max() + 1]); s0 = None
+words_h = float(np.median([p.shape[0] for p in spieces if p.shape[0] > sink.shape[0] * 0.3]))
+scale = body_h * SIGN_RATIO / words_h
+spieces = [np.clip(ndimage.zoom(p, scale, order=1), 0, 1) for p in spieces]
+# keep the pen weight of the body: a thinner sign-off stroke is thickened to the body's width
+want = float(np.median([stroke(l) for l in line_imgs]))
+have = float(np.median([stroke(p) for p in spieces if p.shape[0] > 10]))
+if want - have >= 1.5:
+    grow = int(round(want - have))
+    spieces = [ndimage.grey_dilation(p, size=(grow, grow)) for p in spieces]
+print('sign-off words %d scale %.2f stroke body %.1f sign %.1f' % (len(spieces), scale, want, have))
+sh = max(p.shape[0] for p in spieces)
+big_s = [p for p in spieces if p.shape[0] > sh * 0.3]
+sbase = max(p.shape[0] for p in big_s)
+sgaps = [WORD_GAP if p.shape[0] > sh * 0.3 else 8 for p in spieces[1:]]
+sign = np.zeros((sh, sum(p.shape[1] for p in spieces) + sum(sgaps)), np.float32)
+x = 0
+for k, p in enumerate(spieces):
+    small = p.shape[0] <= sh * 0.3
+    if k and small:
+        x += 8 - WORD_GAP
+    y = (sh - p.shape[0]) // 2 if not small else min(sh - p.shape[0], (sh + sbase) // 2 - p.shape[0])
+    sign[y:y + p.shape[0], x:x + p.shape[1]] = np.maximum(sign[y:y + p.shape[0], x:x + p.shape[1]], p)
+    x += p.shape[1] + WORD_GAP
+
 H = max(l.shape[0] for l in line_imgs)
 W = max(l.shape[1] for l in line_imgs)
-total_h = H * len(line_imgs) + LINE_GAP * (len(line_imgs) - 1)
+body_total = H * len(line_imgs) + LINE_GAP * (len(line_imgs) - 1)
+total_h = body_total + SIGN_GAP + sign.shape[0]
 page = np.zeros((total_h, W), np.float32)
 for i, l in enumerate(line_imgs):
     y = i * (H + LINE_GAP) + (H - l.shape[0]) // 2
     x = (W - l.shape[1]) // 2
     page[y:y + l.shape[0], x:x + l.shape[1]] = np.maximum(page[y:y + l.shape[0], x:x + l.shape[1]], l)
+
+# the sign-off ends where the widest body line ends
+sx = W - sign.shape[1] - (W - max(l.shape[1] for l in line_imgs)) // 2
+page[body_total + SIGN_GAP:, sx:sx + sign.shape[1]] = sign
 
 # 4. smooth the stroke edges: slight blur, then a soft curve back to crisp ink
 page = ndimage.gaussian_filter(page, 0.9)

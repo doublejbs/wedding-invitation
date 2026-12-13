@@ -797,7 +797,7 @@ describe('GreenhouseCover.html weather', () => {
 
 describe('GreetingCard.html', () => {
   const GREETING_TEXT =
-    '겨울 끝자락에 만난 두 사람이 봄을 몇 번이나 함께 맞았습니다. 이제 서로의 계절이 되어 한 집에서 봄을 기다리려 합니다. 햇살 가득한 온실에서 내딛는 저희의 첫걸음을 지켜봐 주세요.';
+    '겨울 끝자락에 만난 두 사람이 봄을 몇 번이나 함께 맞았습니다. 이제 서로의 계절이 되어 한 집에서 봄을 기다리려 합니다. 햇살 가득한 온실에서 내딛는 저희의 첫걸음을 지켜봐 주세요. 진용, 하림 드림';
 
   it('puts the handwritten greeting on the page paper: no black, no stamp, no photo', () => {
     const section = mountSection('GreetingCard.html');
@@ -821,7 +821,10 @@ describe('GreetingCard.html', () => {
     expect(Number(hand.getAttribute('width'))).toBeGreaterThan(0);
     expect(Number(hand.getAttribute('height'))).toBeGreaterThan(0);
     expect(section.querySelector('.section-title, [data-signature], .prose')).toBeNull();
-    expect(readStudy('GreetingCard.html')).toMatch(/\.greeting__hand \{[^}]*width: min\(280px, 76vw\);/);
+    expect(readStudy('GreetingCard.html')).toMatch(/\.greeting__hand \{[^}]*width: min\(280px, 76vw\);/);  });
+
+  it('tilts the handwriting 1 degree to the left', () => {
+    expect(readStudy('GreetingCard.html')).toMatch(/\.greeting__hand \{[^}]*transform: rotate\(-1deg\);/);
   });
 
   it('ships the tidied handwriting cut out on a transparent background, and keeps the original off the site', () => {
@@ -830,6 +833,7 @@ describe('GreetingCard.html', () => {
     // PNG colour type 6 (RGBA) at byte 25 of the IHDR chunk.
     expect(bytes[25]).toBe(6);
     expect(existsSync(resolve(STUDIES_DIR, 'handwriting-source/greeting-original.png'))).toBe(true);
+    expect(existsSync(resolve(STUDIES_DIR, 'handwriting-source/signature-original.png'))).toBe(true);
     expect(existsSync(resolve(process.cwd(), 'scripts/BuildGreetingHandwriting.py'))).toBe(true);
   });
 });
