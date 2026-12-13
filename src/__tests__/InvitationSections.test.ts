@@ -1342,7 +1342,7 @@ describe('Directions.html', () => {
       const [marker] = maps.Marker.mock.calls[1];
       const content = marker.icon?.content;
 
-      expect(marker.position).toMatchObject({ lat: 37.48719, lng: 127.09941 });
+      expect(marker.position).toMatchObject({ lat: 37.48697, lng: 127.09941 });
       expect(marker.map).toBe(maps.Map.mock.instances[0]);
       expect(content.textContent.trim()).toBe('셔틀버스 탑승');
       expect(content.classList.contains('directions__pin')).toBe(true);
@@ -1945,6 +1945,7 @@ describe('SongRequest.html', () => {
     const source = readStudy('SongRequest.html');
 
     expect(section.querySelector('.songs__form img, .songs__wall img')).toBeNull();
+    expect(source).toMatch(/\.songs__form \{[^}]*width: var\(--sleeve-w\);[^}]*margin: 32px auto 0;/);
     expect(sleeve?.querySelector('.songs__script')?.textContent).toBe('Play our song');
     expect(sleeve?.querySelectorAll('input.field')).toHaveLength(3);
     expect(form.querySelector('.songs__disc')?.getAttribute('aria-hidden')).toBe('true');
