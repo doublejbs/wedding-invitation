@@ -1177,20 +1177,6 @@
     }
   };
 
-  // On the full invitation the envelope (EnvelopeIntro.html) covers the page first: the greenhouse grows once it opens.
-  // Only an envelope whose script ran (data-ready) is waited for, so a broken envelope never holds the intro back.
-  const waitForEnvelope = (callback) => {
-    const envelope = document.querySelector('[data-envelope][data-ready]');
-
-    if (!envelope || envelope.dataset.state === 'open') {
-      callback();
-
-      return;
-    }
-
-    document.addEventListener('envelopeopen', () => callback(), { once: true });
-  };
-
   const startIntro = () => {
     // A replay tap may have started it already.
     if (introState !== 'waiting') {
@@ -1226,9 +1212,7 @@
     waitForVisiblePage(() => {
       waitForLoadedPage(() => {
         waitForFonts(() => {
-          waitForCoverOnScreen(() => {
-            waitForEnvelope(startIntro);
-          });
+          waitForCoverOnScreen(startIntro);
         });
       });
     });

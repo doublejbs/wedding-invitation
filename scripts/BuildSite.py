@@ -3,7 +3,7 @@
 Usage (from the project root): python3 scripts/BuildSite.py [site-url]
 Rebuilds docs/cover-studies/Invitation.html first (scripts/BuildInvitation.py), so a stale page is never
 deployed, then writes site/index.html (a full HTML document around it) and copies the photos and textures it uses
-(only the files the page names, e.g. textures/stamp-frame.png; the kept stamp-frame-source.png is not shipped), plus the
+(only the files the page names, e.g. textures/paper.png; kept sources such as stamp-frame-source.png are not shipped), plus the
 favicons, the share card (both made by scripts/BuildShareImages.mjs) wedding.ics and guests.json from docs/cover-studies/share/ (only copied here).
 site-url, if given, makes the share-preview addresses absolute, which KakaoTalk and other link previews need.
 """

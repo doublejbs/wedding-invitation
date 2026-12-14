@@ -5,7 +5,7 @@ Usage: cd docs/cover-studies && python3 ../../scripts/BuildInvitation.py
 
 Each section file is a standalone page: a <style>, one root element and its scripts.
 The shared kit (SectionKit.css / SectionKit.js) is inlined once, before every section's own code.
-To add a section, add one line to SECTIONS. Layers in front of the page (the envelope) go in OVERLAYS.
+To add a section, add one line to SECTIONS. Layers in front of the page go in OVERLAYS (none now).
 """
 import pathlib
 import re
@@ -93,10 +93,8 @@ SECTIONS = [
 
 # Layers in front of the page (fixed on top), placed after </main> so other scripts find the real cover first
 # (not sections: they are not part of the main order).
-# Their scripts run before the sections' scripts, so the cover can see the envelope is ready.
-OVERLAYS = [
-    Section('EnvelopeIntro.html', '청첩장 봉투', root_tag='div'),
-]
+# Their scripts run before the sections' scripts. Empty since the envelope opening was removed (SectionsSpec 2-00).
+OVERLAYS: list = []
 
 
 def read_study(file_name: str) -> str:
