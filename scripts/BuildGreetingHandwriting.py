@@ -8,8 +8,8 @@ Needs numpy, scipy and Pillow.
 The letters keep their shapes. Each line is straightened, the words of a line share one middle line (a period sits
 on the bottom instead), the gaps between words and between lines are made even, the stroke edges are smoothed,
 and the paper is cut away: ink colour #161616 on a transparent background.
-The sign-off ("진용, 하림 드림", written separately) is tidied the same way, sized a little smaller than the body
-words with the same stroke weight, and set right-aligned under the last line.
+The sign-off ("진용, 하림 드림", written separately) is tidied the same way, sized like the body words with at
+least the body's stroke weight, and set in the middle under the last line.
 """
 import pathlib
 import sys
@@ -120,9 +120,9 @@ for pieces in lines:
         x += p.shape[1] + WORD_GAP
     line_imgs.append(canvas)
 
-# 3b. sign-off: words on one middle line, the comma on the bottom right after the first word, right-aligned
-SIGN_RATIO = 0.85          # sign-off words a little smaller than the body words
-SIGN_GAP = 110             # space above the sign-off (more than a line gap, so it reads as a sign-off)
+# 3b. sign-off: words on one middle line, the comma on the bottom right after the first word, centred
+SIGN_RATIO = 1.0           # sign-off words as tall as the body words (the page shows the body at 85%, the sign-off as before)
+SIGN_GAP = 130             # space above the sign-off (more than a line gap, so it reads as a sign-off)
 body_h = float(np.median([p.shape[0] for pieces in lines for p, _ in pieces if p.shape[0] > 40]))
 
 def stroke(a):
@@ -179,8 +179,8 @@ for i, l in enumerate(line_imgs):
     x = (W - l.shape[1]) // 2
     page[y:y + l.shape[0], x:x + l.shape[1]] = np.maximum(page[y:y + l.shape[0], x:x + l.shape[1]], l)
 
-# the sign-off ends where the widest body line ends
-sx = W - sign.shape[1] - (W - max(l.shape[1] for l in line_imgs)) // 2
+# the sign-off sits in the middle
+sx = (W - sign.shape[1]) // 2
 page[body_total + SIGN_GAP:, sx:sx + sign.shape[1]] = sign
 
 # 4. smooth the stroke edges: slight blur, then a soft curve back to crisp ink
