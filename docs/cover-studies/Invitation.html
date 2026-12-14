@@ -1049,14 +1049,14 @@
 
   /* Directions: laid out like the ceremony (tokens, title, pills and the copy word come from the section kit).
      One centred column: a still Naver map with one pin on the venue (its script loads only near the viewport),
-     the place, the address that copies itself, three map apps as outline pills, then the transit notes. */
+     a bar of three map apps stuck right under it, the place, the address that copies itself, then the transit notes. */
 
   /* Same size before and after the map loads, so nothing below moves; hidden if the map cannot load. */
   .directions__map {
     display: block;
     width: 100%;
     aspect-ratio: 4 / 3;
-    margin: 0 0 28px;
+    margin: 0;
     border: 0;
     background: color-mix(in srgb, var(--ink) 5%, transparent);
   }
@@ -1125,20 +1125,54 @@
     white-space: nowrap;
   }
 
-  /* Three outline pills on one row. Narrower sides than the kit's so all three fit 272px at 320px wide;
-     on a computer the TMAP item is hidden (see the script) and the other two stay centred. */
+  /* The map apps: one bar stuck right under the map (the user's reference), as wide as the map, on the map's faint
+     tone. Equal cells with thin dividers; a whole cell is the tap target. On a computer the TMAP cell is hidden
+     (see the script) and the other two share the bar. */
   .directions__maps {
-    margin: 20px 0 0;
+    margin: 0 0 28px;
     padding: 0;
     list-style: none;
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
+    background: color-mix(in srgb, var(--ink) 5%, transparent);
   }
 
-  .directions__maps .pill {
-    padding-inline: 14px;
+  .directions__maps li {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .directions__maps li + li::before {
+    content: '';
+    position: absolute;
+    top: 14px;
+    bottom: 14px;
+    left: 0;
+    width: 1px;
+    background: color-mix(in srgb, var(--ink) 12%, transparent);
+  }
+
+  .directions__app {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    color: var(--ink);
+    font-family: var(--korean);
+    font-size: 14px;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .directions__app:active {
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+  }
+
+  .directions__app:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: -2px;
   }
 
   /* Transit notes: a small soft name, its sentence right under it, space between items and nothing else. */
@@ -1656,17 +1690,16 @@
   <h2 class="section-title">오시는 길</h2>
   <!-- If the venue changes, change VENUE_POSITION and VENUE_NAME in the script together with data-copy, the aria-label and the text below. -->
   <div class="directions__map" data-naver-map role="region" aria-label="식물관PH 위치 지도"></div>
+  <ul class="directions__maps" aria-label="지도 앱으로 보기">
+    <li><a class="directions__app" data-map="naver" href="https://naver.me/xk9mfJya" target="_blank" rel="noopener">네이버 지도</a></li>
+    <li><a class="directions__app" data-map="kakao" href="https://kko.to/Z8DySGjjqT" target="_blank" rel="noopener">카카오맵</a></li>
+    <li data-map-app-only><a class="directions__app" data-map="tmap" href="https://tmap.life/74cc39ba" target="_blank" rel="noopener">티맵</a></li>
+  </ul>
 
   <p class="lead directions__place">식물관PH</p>
   <p class="directions__address">
     <button class="crayon-link" type="button" data-copy="서울 강남구 광평로34길 24" aria-label="주소 복사: 서울 강남구 광평로34길 24">서울 강남구 광평로34길 24</button>
   </p>
-
-  <ul class="directions__maps" aria-label="지도 앱으로 보기">
-    <li><a class="pill pill--line" data-map="naver" href="https://naver.me/xk9mfJya" target="_blank" rel="noopener">네이버 지도</a></li>
-    <li><a class="pill pill--line" data-map="kakao" href="https://kko.to/Z8DySGjjqT" target="_blank" rel="noopener">카카오맵</a></li>
-    <li data-map-app-only><a class="pill pill--line" data-map="tmap" href="https://tmap.life/74cc39ba" target="_blank" rel="noopener">티맵</a></li>
-  </ul>
 
   <div class="directions__transit">
     <p class="directions__item">
