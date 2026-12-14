@@ -21,12 +21,12 @@
     overflow: hidden;
   }
 
-  /* Plain white behind the envelope (the user's request), on its own layer so it can fade while the insert grows. */
+  /* Pale beige behind the envelope (the user's request), on its own layer so it can fade while the insert grows. */
   .envelope::before {
     content: '';
     position: absolute;
     inset: 0;
-    background: #fff;
+    background: #f1e9dc;
     transition: opacity 650ms cubic-bezier(0.4, 0, 0.2, 1) 120ms;
   }
 

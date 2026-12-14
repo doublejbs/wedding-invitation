@@ -491,10 +491,10 @@ describe('EnvelopeIntro.html', () => {
     expect(opened).toHaveBeenCalledTimes(1);
   });
 
-  it('sits on plain white and rises in, then opens in one unbroken motion that is still running at 1 second', async () => {
+  it('sits on plain beige and rises in, then opens in one unbroken motion that is still running at 1 second', async () => {
     const source = readStudy('EnvelopeIntro.html');
 
-    expect(source).toMatch(/\.envelope::before \{[^}]*background: #fff;/);
+    expect(source).toMatch(/\.envelope::before \{[^}]*background: #f1e9dc;/);
     expect(source).not.toMatch(/\.envelope::before \{[^}]*paper\.png/);
     expect(source).toMatch(/\.envelope__stage \{[^}]*animation: envelope-rise 700ms/);
     expect(source).toMatch(/\.envelope__sleeve:active \{[^}]*scale\(0\.98\)/);
