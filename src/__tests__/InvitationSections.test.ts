@@ -497,6 +497,7 @@ describe('EnvelopeIntro.html', () => {
     expect(source).toMatch(/\.envelope::before \{[^}]*background: var\(--paper\) url\("textures\/paper\.png"\)/);
     expect(source).toMatch(/\.envelope__stage \{[^}]*animation: envelope-rise 1200ms/);
     expect(source).toMatch(/\.envelope__sleeve:active \{[^}]*scale\(0\.98\)/);
+    expect(source).toMatch(/\.envelope__card \{[^}]*border: 1px solid rgba\(22, 22, 22, 0\.05\);/);
     expect(source).toContain('.animate(');
 
     const envelope = mountEnvelope();
