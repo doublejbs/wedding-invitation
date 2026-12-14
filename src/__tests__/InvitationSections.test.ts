@@ -821,7 +821,29 @@ describe('GreetingCard.html', () => {
     expect(Number(hand.getAttribute('width'))).toBeGreaterThan(0);
     expect(Number(hand.getAttribute('height'))).toBeGreaterThan(0);
     expect(section.querySelector('.section-title, [data-signature], .prose')).toBeNull();
-    expect(readStudy('GreetingCard.html')).toMatch(/\.greeting__hand \{[^}]*width: min\(322px, 100%\);/);  });
+    expect(readStudy('GreetingCard.html')).toMatch(/\.greeting__hand \{[^}]*width: min\(274px, 100%\);/);
+  });
+
+  it('sets the sign-off on the middle of the picture, under the body lines', () => {
+    // left and right margins of the last ink band (after the last blank gap of 40px or more) in the picture
+    const measure = [
+      'import sys; from PIL import Image; import numpy as np',
+      'a = np.asarray(Image.open(sys.argv[1]))[..., 3] > 128',
+      'rows = np.nonzero(a.any(1))[0]',
+      'cut = len(rows) - 1',
+      'while cut > 0 and rows[cut] - rows[cut - 1] < 40: cut -= 1',
+      'cols = np.nonzero(a[rows[cut]:].any(0))[0]',
+      'print(cols.min(), a.shape[1] - 1 - cols.max())',
+    ].join('\n');
+    const [left, right] = execFileSync('python3', ['-c', measure, resolve(STUDIES_DIR, 'illustrations/greeting.png')])
+      .toString()
+      .trim()
+      .split(' ')
+      .map(Number);
+
+    expect(left).toBeGreaterThan(100);
+    expect(Math.abs(left - right)).toBeLessThanOrEqual(4);
+  });
 
   it('tilts the handwriting 1 degree to the left', () => {
     expect(readStudy('GreetingCard.html')).toMatch(/\.greeting__hand \{[^}]*transform: rotate\(-1deg\);/);
