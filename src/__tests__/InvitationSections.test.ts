@@ -205,7 +205,7 @@ describe('Invitation.html (built)', () => {
     expect(readClasses('button[data-share]')).toEqual(['closing__share pill']);
     expect(readClasses('button[data-copy-url]')).toEqual([]);
     expect(readClasses('form[data-songs] button[type="submit"]')).toEqual(['pill']);
-    expect(readClasses('a[data-map]')).toEqual(['pill pill--line', 'pill pill--line', 'pill pill--line']);
+    expect(readClasses('a[data-map]')).toEqual(['directions__app', 'directions__app', 'directions__app']);
     builtDocument.querySelectorAll('button[data-copy]').forEach((button) => {
       expect(button.classList.contains('crayon-link'), button.getAttribute('data-copy') ?? '').toBe(true);
     });
@@ -1196,6 +1196,20 @@ describe('Directions.html', () => {
     expect(execCommand).toHaveBeenCalledWith('copy');
     expect(address.textContent).toContain(COPIED_LABEL);
     expect(address.textContent).not.toContain(COPY_FAILED_LABEL);
+  });
+
+  it('puts the map apps right under the map, as one bar of equal cells', () => {
+    const section = mountSection('Directions.html');
+    const map = section.querySelector('.directions__map');
+    const bar = section.querySelector('.directions__maps');
+    const source = readStudy('Directions.html');
+
+    expect(map?.nextElementSibling).toBe(bar);
+    expect(bar?.nextElementSibling?.classList.contains('directions__place')).toBe(true);
+    expect(source).toMatch(/\.directions__map \{[^}]*margin: 0;/);
+    expect(source).toMatch(/\.directions__maps \{[^}]*margin: 0 0 28px;[^}]*display: flex;/);
+    expect(source).toMatch(/\.directions__maps li \{[^}]*flex: 1 1 0;/);
+    expect(source).toMatch(/\.directions__app \{[^}]*min-height: 48px;/);
   });
 
   it('links to the three map apps as plain words', () => {
