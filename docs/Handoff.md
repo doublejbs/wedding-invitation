@@ -16,7 +16,7 @@
 - 배포된 사이트는 2026-11-26에 `main`과 같은 내용으로 만든 빌드다(네이버 지도, `jinyongharim.com` 주소 기준 공유 미리보기까지).
 - 참석 여부 영역은 사용자 요청으로 없앰(2026-12-13).
 - 사용자가 정해 줘야 하는 것
-  - 우표 종이 이미지(`textures/stamp-frame.png`)의 출처와 사용 조건(봉투 오프닝의 우표에 씀).
+  - 우표 종이 이미지(`textures/stamp-frame.png`)의 출처와 사용 조건(지금은 페이지에서 쓰지 않음. 다시 쓸 때 확인).
   - 혼주 실명을 공개해도 되는지. 공개 저장소의 `main` 이력에 이미 들어가 있어, 빼려면 파일 수정뿐 아니라 이력 정리도 필요하다.
   - 아래 "남은 일"의 자리 표시 정보(계좌와 예금주, 교통, 주소 확인, 문구).
 - 새 기기에서는 `npm ci` 후 `npm test`, `npm run lint`, `npm run build`로 확인한다(테스트에 `python3` 필요). git 작성자 설정은 아래 "빌드와 배포" 참고.
@@ -54,8 +54,7 @@
 
 | 영역 | 파일 | 내용 |
 |---|---|---|
-| 봉투 오프닝 | `docs/cover-studies/EnvelopeIntro.html` | 커버 앞 화면 전체 층(빌드가 `</main>` 뒤에 넣고 고정 위치로 맨 앞에 띄움). 흰 세로형 봉투(위 반달 홈) 정중앙에 우표(12번·04번 사진), 속지는 커버를 그대로 줄인 복제본이 위쪽만 살짝 보임. 배경은 본문과 같은 종이 질감. 들어오면 봉투가 1.2초 동안 천천히 떠오름. 누르거나 5초 뒤 저절로 속지가 뽑히며 멈춤 없이 커져 커버가 됨(약 1.2초, Web Animations 한 번). 매번 보임(건너뛰기 없음). 열리면 `document`에 `envelopeopen`, 커버 온실 인트로는 그때 시작. 상태 `data-state`(`closed` → `opening` → `open`) |
-| 커버 | `docs/cover-studies/GreenhouseCover.html` | 제목 `WEDDING INVITATION`, 이름 줄 `Seo Jinyong 💍 Jang Harim` (한글 이름은 영문 가운데 아래, 반지는 두 줄 높이 중앙에서 반짝임), 크레파스 유리 온실이 바닥부터 식물로 차오름(붉은 꽃 버진로드), 아래 `2027 / 03.06` ↔ `토요일 오후 5시 / 식물관PH`. 예식장 실시간 날씨 연출. 페이지 로드가 끝나면(늦어도 3초 뒤, 봉투가 있는 페이지에서는 봉투가 열린 뒤) 온실 인트로가 시작되고, 같은 순간 날씨가 서서히 나타난다(그 전에는 날씨를 그리지 않는다). 인트로는 페이지가 화면에 보일 때 첫 프레임부터 시작하고, 주소창 때문에 생기는 resize로는 끊기지 않는다. 상태는 `#greenhouse`의 `data-intro`(`waiting` → `playing` → `done`), `#weather`의 `data-weather`(`waiting` → `on`)로 확인한다. 웹 글꼴이 오기 전에는 크기를 맞춘 시스템 글꼴(`Archivo Fallback …`, `Noto Sans KR Fallback`)로 보여서 글꼴이 바뀔 때 줄이 거의 움직이지 않는다 |
+| 커버 | `docs/cover-studies/GreenhouseCover.html` | 제목 `WEDDING INVITATION`, 이름 줄 `Seo Jinyong 💍 Jang Harim` (한글 이름은 영문 가운데 아래, 반지는 두 줄 높이 중앙에서 반짝임), 크레파스 유리 온실이 바닥부터 식물로 차오름(붉은 꽃 버진로드), 아래 `2027 / 03.06` ↔ `토요일 오후 5시 / 식물관PH`. 예식장 실시간 날씨 연출. 페이지 로드가 끝나면(늦어도 3초 뒤) 온실 인트로가 시작되고, 같은 순간 날씨가 서서히 나타난다(그 전에는 날씨를 그리지 않는다). 인트로는 페이지가 화면에 보일 때 첫 프레임부터 시작하고, 주소창 때문에 생기는 resize로는 끊기지 않는다. 상태는 `#greenhouse`의 `data-intro`(`waiting` → `playing` → `done`), `#weather`의 `data-weather`(`waiting` → `on`)로 확인한다. 웹 글꼴이 오기 전에는 크기를 맞춘 시스템 글꼴(`Archivo Fallback …`, `Noto Sans KR Fallback`)로 보여서 글꼴이 바뀔 때 줄이 거의 움직이지 않는다 |
 | 인사말 | `docs/cover-studies/GreetingCard.html` | 제목 없음. 흰 종이에 사용자 손글씨 인사말 그림 한 장(`illustrations/greeting.png`, 원본 `handwriting-source/greeting-original.png`를 `scripts/BuildGreetingHandwriting.py`로 줄 기울기·단어 높이·간격만 다듬고 누끼). 끝에 같은 글씨 서명 `진용, 하림 드림`(원본 `handwriting-source/signature-original.png`, 가운데). 그림 전체 왼쪽으로 1° 기울임. `alt`에 전문과 서명 |
 | 두 사람 | `docs/cover-studies/Families.html` | 사용자가 준 참고 이미지의 구성. 집안마다 혼주 줄(`서재호 & 김선교의`) → 관계·이름(`아들 진용`) → 사람 모양으로 오린 사진 한 장(흰 테두리, 옅은 그림자). 사진은 10번·9번(사용자가 유지하기로 함), 오린 파일은 `photo-NN-cut.webp`(`scripts/BuildCutouts.py`로 만듦) |
 | 사진 | `docs/cover-studies/PhotosScrapbook.html` | 18장을 크기가 다른 액자로 종이 위에 비대칭으로 흩어 놓은 스크랩북 페이지(사용자가 준 스크랩북 참고 이미지). 가운데 큰 가로 대표 사진 한 장, 위아래로 작은 사진들이 좌우로 엇갈림. 테두리가 잘리지 않게 모든 사진을 화면 안에 둠. 사진마다 커버 온실 틀 색(`#7f8b8a`)의 손으로 그린 크레용 사각형 테두리(굵은 줄 + 옅은 줄 두 번, 모서리가 조금씩 삐져나감, 4가지 모양을 돌려 씀, 그림자·회전 없음), 장식 그림 없음(사용자 요청으로 뺌). 배치는 cqw 단위라 폭에 따라 비례. 가로 사진은 `--pos`로 잘라 씀. 시안, 확정 전. 이전 필름 스트립(`PhotosFilm.html`)은 지움. 누르면 종이색 화면에 원본 크게 보기(Esc·뒤로 가기로 닫힘) |
