@@ -372,7 +372,7 @@ describe('EnvelopeIntro.html', () => {
   const AUTO_OPEN_MS = 5000;
 
   // Pull (0.32s) plus grow (0.55s), with room to spare.
-  const OPEN_ANIMATION_MS = 1000;
+  const OPEN_ANIMATION_MS = 1300;
 
   const COVER_MARKUP = '<section class="card" aria-label="커버"><h1 id="title">WEDDING INVITATION</h1><canvas id="greenhouse"></canvas></section>';
 
@@ -489,6 +489,27 @@ describe('EnvelopeIntro.html', () => {
 
     expect(envelope.dataset.state).toBe('open');
     expect(opened).toHaveBeenCalledTimes(1);
+  });
+
+  it('sits on plain white and rises in, then opens in one unbroken motion that is still running at 1 second', async () => {
+    const source = readStudy('EnvelopeIntro.html');
+
+    expect(source).toMatch(/\.envelope::before \{[^}]*background: #fff;/);
+    expect(source).not.toMatch(/\.envelope::before \{[^}]*paper\.png/);
+    expect(source).toMatch(/\.envelope__stage \{[^}]*animation: envelope-rise 700ms/);
+    expect(source).toMatch(/\.envelope__sleeve:active \{[^}]*scale\(0\.98\)/);
+    expect(source).toContain('.animate(');
+
+    const envelope = mountEnvelope();
+
+    query<HTMLButtonElement>('button.envelope__sleeve').click();
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(envelope.dataset.state).toBe('opening');
+
+    await vi.advanceTimersByTimeAsync(OPEN_ANIMATION_MS - 1000);
+
+    expect(envelope.dataset.state).toBe('open');
   });
 
   it('remembers nothing between visits and steps aside on its own if its script never runs', () => {

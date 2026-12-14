@@ -1481,13 +1481,13 @@
     overflow: hidden;
   }
 
-  /* The page's paper, on its own layer so it can fade while the insert grows. */
+  /* Plain white behind the envelope (the user's request), on its own layer so it can fade while the insert grows. */
   .envelope::before {
     content: '';
     position: absolute;
     inset: 0;
-    background: var(--paper) url("textures/paper.png") 0 0 / 200px 200px repeat;
-    transition: opacity 450ms ease 100ms;
+    background: #fff;
+    transition: opacity 650ms cubic-bezier(0.4, 0, 0.2, 1) 120ms;
   }
 
   .envelope[data-phase='grow']::before {
@@ -1512,6 +1512,15 @@
     justify-items: center;
     gap: 22px;
     transform: translateY(5vh);
+    animation: envelope-rise 700ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+
+  /* On arrival the envelope and its hint rise a little into place. */
+  @keyframes envelope-rise {
+    from {
+      opacity: 0;
+      transform: translateY(calc(5vh + 14px));
+    }
   }
 
   /* Width and height of the sleeve and the insert are set by the script from the cover's own proportions. */
@@ -1526,8 +1535,12 @@
     background: none;
     cursor: pointer;
     filter: drop-shadow(0 0 0.6px rgba(22, 22, 22, 0.45)) drop-shadow(0 8px 16px rgba(22, 22, 22, 0.07));
-    transition: transform 500ms cubic-bezier(0.5, 0, 0.3, 1) 200ms, opacity 350ms ease 250ms;
+    transition: transform 140ms ease-out;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  .envelope__sleeve:active {
+    transform: scale(0.98);
   }
 
   .envelope__sleeve:focus-visible {
@@ -1543,9 +1556,11 @@
     mask: radial-gradient(circle 21px at 50% 0, transparent 20px, #000 21px);
   }
 
+  /* While the insert grows the envelope sinks slowly and fades. */
   .envelope[data-phase='grow'] .envelope__sleeve {
-    transform: translateY(70%);
+    transform: translateY(45%);
     opacity: 0;
+    transition: transform 800ms cubic-bezier(0.4, 0, 0.2, 1), opacity 550ms ease 80ms;
   }
 
   /* The stamp: the white stamp paper (textures/stamp-frame.png, 595 x 860) with photo-12 above photo-04, in the
@@ -1617,14 +1632,11 @@
     pointer-events: none;
   }
 
-  .envelope__card[data-move='pull'] {
-    transition: transform 320ms cubic-bezier(0.4, 0, 0.6, 1);
-  }
-
+  /* The insert moves by one Web Animation (see the script); once it clears the envelope it comes to the front. */
   .envelope__card[data-move='grow'] {
     z-index: 10;
     border-color: transparent;
-    transition: transform 550ms cubic-bezier(0.6, 0, 0.2, 1), border-color 300ms;
+    transition: border-color 300ms;
   }
 
   .envelope__copy {
@@ -2160,8 +2172,13 @@
 
     // Nothing pressed for this long: the envelope opens by itself (the user's request).
     const AUTO_OPEN_MS = 5000;
-    const PULL_MS = 320;
-    const GROW_MS = 550;
+    // One unbroken motion: the pull takes the first PULL_MS, the grow the rest, with no stop between them.
+    const PULL_MS = 480;
+    const GROW_MS = 720;
+    const OPEN_MS = PULL_MS + GROW_MS;
+    // The pull speeds up and hands its speed on to the grow, which lands softly on the cover.
+    const PULL_EASING = 'cubic-bezier(0.45, 0, 0.75, 0.55)';
+    const GROW_EASING = 'cubic-bezier(0.25, 0.45, 0.25, 1)';
     // The insert sits deep in the envelope: only this share of the envelope's width shows above it.
     const PEEK_RATIO = 0.1;
     // The insert's width against the envelope's.
@@ -2294,16 +2311,23 @@
       document.dispatchEvent(new CustomEvent(OPEN_EVENT));
     };
 
-    const grow = () => {
+    // The insert's way: from its place in the envelope, up out of it, then onto the cover's own box.
+    const getFrames = () => {
       const card = CARD.getBoundingClientRect();
       const cover = getCoverBox();
       const pull = CARD.offsetHeight * PULL_RATIO;
       const scale = card.width ? cover.width / card.width : 1;
 
+      return [
+        { transform: 'translate(0px, 0px) scale(1)', easing: PULL_EASING },
+        { transform: `translate(0px, ${-pull}px) scale(1)`, offset: PULL_MS / OPEN_MS, easing: GROW_EASING },
+        { transform: `translate(${cover.left - card.left}px, ${cover.top - card.top}px) scale(${scale})` },
+      ];
+    };
+
+    const grow = () => {
       CARD.dataset.move = 'grow';
       ENVELOPE.dataset.phase = 'grow';
-      CARD.style.transform = `translateY(${-pull}px) translate(${cover.left - card.left}px, ${cover.top - card.top}px) scale(${scale})`;
-      setTimeout(finish, GROW_MS);
     };
 
     const open = () => {
@@ -2322,9 +2346,16 @@
         return;
       }
 
-      CARD.dataset.move = 'pull';
-      CARD.style.transform = `translateY(${-CARD.offsetHeight * PULL_RATIO}px)`;
+      const frames = getFrames();
+
+      if (typeof CARD.animate === 'function') {
+        CARD.animate(frames, { duration: OPEN_MS, fill: 'forwards' });
+      } else {
+        CARD.style.transform = frames[frames.length - 1].transform;
+      }
+
       setTimeout(grow, PULL_MS);
+      setTimeout(finish, OPEN_MS);
     };
 
     ENVELOPE.dataset.ready = '';
