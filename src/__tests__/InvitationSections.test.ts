@@ -19,7 +19,7 @@ const ORIGINAL_CLIPBOARD = Object.getOwnPropertyDescriptor(navigator, 'clipboard
 
 const COPY_FEEDBACK_MS = 2000;
 
-const SECTION_ORDER = ['커버', '인사말', '두 사람', '사진', '예식 안내', '오시는 길', '마음 전하실 곳', '신청곡', '마무리'];
+const SECTION_ORDER = ['커버', '두 사람', '인사말', '사진', '예식 안내', '오시는 길', '마음 전하실 곳', '신청곡', '마무리'];
 
 const TITLED_SECTIONS = ['오시는 길', '마음 전하실 곳', '신청곡'];
 

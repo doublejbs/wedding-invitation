@@ -683,23 +683,7 @@
     display: block;
   }
 
-  /* Greeting: no title, the couple's own handwriting on the page paper (the user's request, 2026-12-13).
-     illustrations/greeting.png is their note, tidied and cut out by scripts/BuildGreetingHandwriting.py
-     (ink #161616 on transparent), ending with their sign-off "진용, 하림 드림" right-aligned.
-     Tilted 1 degree to the left (the user's pick). Nothing is painted, so the page's paper grain runs straight through. */
-  .greeting {
-    padding-block: 56px 60px;
-  }
-
-  .greeting__hand {
-    display: block;
-    width: min(274px, 100%);
-    height: auto;
-    margin: 0 auto;
-    transform: rotate(-1deg);
-  }
-
-  /* Families: right after the greeting. The two families stand side by side (groom left, bride right), each a
+  /* Families: right after the cover, before the greeting. The two families stand side by side (groom left, bride right), each a
      torn-out photo with its parents and name below; the user found them stacked too empty. The user's second
      reference shows only the cutting; its envelope and hearts are not used. No letters or stickers either. */
 
@@ -765,6 +749,22 @@
     font-weight: 500;
     line-height: 1.5;
     letter-spacing: -0.02em;
+  }
+
+  /* Greeting: no title, the couple's own handwriting on the page paper (the user's request, 2026-12-13).
+     illustrations/greeting.png is their note, tidied and cut out by scripts/BuildGreetingHandwriting.py
+     (ink #161616 on transparent), ending with their sign-off "진용, 하림 드림" right-aligned.
+     Tilted 1 degree to the left (the user's pick). Nothing is painted, so the page's paper grain runs straight through. */
+  .greeting {
+    padding-block: 56px 60px;
+  }
+
+  .greeting__hand {
+    display: block;
+    width: min(274px, 100%);
+    height: auto;
+    margin: 0 auto;
+    transform: rotate(-1deg);
   }
 
   /* Photos: a scrapbook page (the user's reference): photos of clearly different sizes scattered unevenly on
@@ -1578,10 +1578,6 @@
   </div>
 </section>
 
-<section class="section greeting" aria-label="인사말">
-  <img class="greeting__hand" src="illustrations/greeting.png" width="1096" height="1393" loading="lazy" decoding="async" alt="겨울 끝자락에 만난 두 사람이 봄을 몇 번이나 함께 맞았습니다. 이제 서로의 계절이 되어 한 집에서 봄을 기다리려 합니다. 햇살 가득한 온실에서 내딛는 저희의 첫걸음을 지켜봐 주세요. 진용, 하림 드림">
-</section>
-
 <section class="section families" aria-label="두 사람">
   <img class="families__bouquet" src="photos/photo-02-bouquet-cut.webp" width="240" height="242" alt="" loading="lazy" decoding="async">
 
@@ -1596,6 +1592,10 @@
     <p class="families__parents">장영인 &amp; 김혜숙의</p>
     <p class="families__name">딸 하림</p>
   </div>
+</section>
+
+<section class="section greeting" aria-label="인사말">
+  <img class="greeting__hand" src="illustrations/greeting.png" width="1096" height="1393" loading="lazy" decoding="async" alt="겨울 끝자락에 만난 두 사람이 봄을 몇 번이나 함께 맞았습니다. 이제 서로의 계절이 되어 한 집에서 봄을 기다리려 합니다. 햇살 가득한 온실에서 내딛는 저희의 첫걸음을 지켜봐 주세요. 진용, 하림 드림">
 </section>
 
 <section class="photos photos--scrap" aria-label="사진">
