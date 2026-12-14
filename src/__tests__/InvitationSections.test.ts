@@ -206,9 +206,14 @@ describe('Invitation.html (built)', () => {
     expect(readClasses('button[data-copy-url]')).toEqual([]);
     expect(readClasses('form[data-songs] button[type="submit"]')).toEqual(['pill']);
     expect(readClasses('a[data-map]')).toEqual(['directions__app', 'directions__app', 'directions__app']);
+    // Text that copies itself is underlined; account numbers copy from their own small button instead (SectionsSpec 2-5).
     builtDocument.querySelectorAll('button[data-copy]').forEach((button) => {
-      expect(button.classList.contains('crayon-link'), button.getAttribute('data-copy') ?? '').toBe(true);
+      const isUnderlined = button.classList.contains('crayon-link');
+      const isAccountButton = button.classList.contains('gift__copy');
+
+      expect(isUnderlined !== isAccountButton, button.getAttribute('data-copy') ?? '').toBe(true);
     });
+    expect(builtDocument.querySelectorAll('button.gift__copy')).toHaveLength(6);
   });
 
   it('lays the photos out on a scrapbook page', () => {
@@ -1515,13 +1520,18 @@ describe('GiftAccounts.html', () => {
     const accounts = [...document.querySelectorAll('[data-side-panel="bride"] .gift__account')].map((account) => {
       const button = account.querySelector('button');
 
-      return [account.querySelector('.label')?.textContent?.trim(), button?.textContent?.trim(), button?.getAttribute('data-copy')];
+      return [
+        account.querySelector('.label')?.textContent?.trim(),
+        account.querySelector('.gift__number')?.textContent?.trim(),
+        button?.textContent?.trim(),
+        button?.getAttribute('data-copy'),
+      ];
     });
 
     expect(accounts).toEqual([
-      ['신부 장하림', '우리은행 1002183201818', '1002183201818'],
-      ['아버지 장영인', '신한은행 110133549445', '110133549445'],
-      ['어머니 김혜숙', '농협은행 10009052387320', '10009052387320'],
+      ['신부 장하림', '우리은행 1002183201818', '복사', '1002183201818'],
+      ['아버지 장영인', '신한은행 110133549445', '복사', '110133549445'],
+      ['어머니 김혜숙', '농협은행 10009052387320', '복사', '10009052387320'],
     ]);
   });
 
@@ -1553,13 +1563,31 @@ describe('GiftAccounts.html', () => {
     expect(bridePanel.hidden).toBe(true);
   });
 
-  it('copies an account number when it is tapped', async () => {
+  it('shows each account number as plain text with its own small copy button beside it', () => {
+    mountSection('GiftAccounts.html');
+
+    const accounts = [...document.querySelectorAll('.gift__account')];
+
+    expect(accounts).toHaveLength(6);
+    accounts.forEach((account) => {
+      const number = account.querySelector('.gift__number');
+      const copy = account.querySelector<HTMLButtonElement>('button.gift__copy[data-copy]');
+
+      expect(number?.tagName).toBe('SPAN');
+      expect(copy?.textContent?.trim()).toBe('복사');
+      expect(copy?.getAttribute('aria-label')).toMatch(/^계좌번호 복사: /);
+      expect(account.querySelectorAll('button')).toHaveLength(1);
+    });
+    expect(readStudy('GiftAccounts.html')).toMatch(/\.gift__copy \{[^}]*border: 1px solid var\(--ink\);/);
+  });
+
+  it('copies an account number when its copy button is tapped', async () => {
     const writeText = stubClipboard();
 
     mountSection('GiftAccounts.html');
     query<HTMLButtonElement>('button[data-side-toggle="groom"]').click();
 
-    const account = query<HTMLButtonElement>('[data-side-panel="groom"] button[data-copy]');
+    const account = query<HTMLButtonElement>('[data-side-panel="groom"] button.gift__copy');
 
     account.click();
     await flushPromises();

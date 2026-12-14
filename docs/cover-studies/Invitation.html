@@ -1240,12 +1240,58 @@
     line-height: 1.6;
   }
 
-  /* The number line is one tap target; it never wraps, so a number is always read in one piece. */
+  /* The number and its copy button on one line, centred. The number never wraps, so it is read in one piece. */
+  .gift__line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 44px;
+  }
+
   .gift__number {
     font-size: 15px;
     letter-spacing: -0.01em;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
+  }
+
+  /* A small outlined pill that says what it does (the user's request: tapping the number itself was hard to notice).
+     28px to the eye; the ::before stretches the tap area to 44px. Its words turn into 복사했어요 for a moment. */
+  .gift__copy {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    flex: none;
+    box-sizing: border-box;
+    min-height: 28px;
+    margin: 0;
+    padding: 0 11px;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--korean);
+    font-size: 12px;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .gift__copy::before {
+    content: '';
+    position: absolute;
+    inset: -8px -4px;
+  }
+
+  .gift__copy:active {
+    opacity: 0.6;
+  }
+
+  .gift__copy:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
   }
 
   /* Without the script both sides stay open (the markup ships unfolded so the accounts are never lost).
@@ -1693,15 +1739,24 @@
     <ul class="gift__accounts">
       <li class="gift__account">
         <span class="label">신랑 서진용</span>
-        <button class="crayon-link gift__number" type="button" data-copy="100000043347" aria-label="계좌번호 복사: 신랑 서진용, 토스뱅크 1000-0004-3347">토스뱅크 1000-0004-3347</button>
+        <span class="gift__line">
+          <span class="gift__number">토스뱅크 1000-0004-3347</span>
+          <button class="gift__copy" type="button" data-copy="100000043347" aria-label="계좌번호 복사: 신랑 서진용, 토스뱅크 1000-0004-3347">복사</button>
+        </span>
       </li>
       <li class="gift__account">
         <span class="label">아버지 서○○</span>
-        <button class="crayon-link gift__number" type="button" data-copy="000-0000-0000-00" aria-label="계좌번호 복사: 아버지 서○○, ○○은행 000-0000-0000-00">○○은행 000-0000-0000-00</button>
+        <span class="gift__line">
+          <span class="gift__number">○○은행 000-0000-0000-00</span>
+          <button class="gift__copy" type="button" data-copy="000-0000-0000-00" aria-label="계좌번호 복사: 아버지 서○○, ○○은행 000-0000-0000-00">복사</button>
+        </span>
       </li>
       <li class="gift__account">
         <span class="label">어머니 ○○○</span>
-        <button class="crayon-link gift__number" type="button" data-copy="000-0000-0000-00" aria-label="계좌번호 복사: 어머니 ○○○, ○○은행 000-0000-0000-00">○○은행 000-0000-0000-00</button>
+        <span class="gift__line">
+          <span class="gift__number">○○은행 000-0000-0000-00</span>
+          <button class="gift__copy" type="button" data-copy="000-0000-0000-00" aria-label="계좌번호 복사: 어머니 ○○○, ○○은행 000-0000-0000-00">복사</button>
+        </span>
       </li>
     </ul>
   </div>
@@ -1711,15 +1766,24 @@
     <ul class="gift__accounts">
       <li class="gift__account">
         <span class="label">신부 장하림</span>
-        <button class="crayon-link gift__number" type="button" data-copy="1002183201818" aria-label="계좌번호 복사: 신부 장하림, 우리은행 1002183201818">우리은행 1002183201818</button>
+        <span class="gift__line">
+          <span class="gift__number">우리은행 1002183201818</span>
+          <button class="gift__copy" type="button" data-copy="1002183201818" aria-label="계좌번호 복사: 신부 장하림, 우리은행 1002183201818">복사</button>
+        </span>
       </li>
       <li class="gift__account">
         <span class="label">아버지 장영인</span>
-        <button class="crayon-link gift__number" type="button" data-copy="110133549445" aria-label="계좌번호 복사: 아버지 장영인, 신한은행 110133549445">신한은행 110133549445</button>
+        <span class="gift__line">
+          <span class="gift__number">신한은행 110133549445</span>
+          <button class="gift__copy" type="button" data-copy="110133549445" aria-label="계좌번호 복사: 아버지 장영인, 신한은행 110133549445">복사</button>
+        </span>
       </li>
       <li class="gift__account">
         <span class="label">어머니 김혜숙</span>
-        <button class="crayon-link gift__number" type="button" data-copy="10009052387320" aria-label="계좌번호 복사: 어머니 김혜숙, 농협은행 10009052387320">농협은행 10009052387320</button>
+        <span class="gift__line">
+          <span class="gift__number">농협은행 10009052387320</span>
+          <button class="gift__copy" type="button" data-copy="10009052387320" aria-label="계좌번호 복사: 어머니 김혜숙, 농협은행 10009052387320">복사</button>
+        </span>
       </li>
     </ul>
   </div>
@@ -3638,7 +3702,7 @@
 <script>
   // Side toggles: one side's accounts open at a time; tapping the open side folds it again.
   // The markup ships with both sides open so the accounts show without script; this folds them first.
-  // Copying an account number is handled by the section kit (button[data-copy]).
+  // Copying an account number is handled by the section kit (the copy buttons are button[data-copy]).
   (() => {
     const section = document.querySelector('.gift');
 
