@@ -1107,20 +1107,32 @@ describe('section spacing', () => {
 });
 
 describe('PhotosScrapbook.html frames', () => {
-  it('draws every crayon frame in the cover greenhouse\'s grey-green', () => {
+  it('draws the kit\'s underlines as straight solid ink lines and the circle as a clean ellipse', () => {
+    const kit = readStudy('SectionKit.css');
+    const readMark = (name: string) => kit.match(new RegExp(`--${name}: (url\\("[^\\n]*"\\));`))?.[1] ?? '';
+
+    expect(readMark('crayon-underline')).toContain("d='M0 4H200' fill='none' stroke='%23161616'");
+    expect(readMark('crayon-underline-ink')).toContain("d='M0 4H200' fill='none' stroke='%23161616'");
+    expect(readMark('crayon-underline-bloom')).toContain("d='M0 4H200' fill='none' stroke='%23d8433b'");
+    expect(readMark('crayon-circle')).toContain("%3Cellipse cx='60' cy='25' rx='56' ry='21'");
+    expect(kit).not.toMatch(/7f8b8a|5e6a69/);
+  });
+
+  it('draws every frame and the roof as one solid ink line', () => {
     const source = readStudy('PhotosScrapbook.html');
     const strokes = [...source.matchAll(/stroke='%23([0-9a-f]{6})'/g)].map((match) => match[1]);
 
-    expect(strokes).toHaveLength(10);
-    expect(new Set(strokes)).toEqual(new Set(['6f7c7b', '7f8b8a']));
-    expect(strokes.filter((stroke) => stroke === '6f7c7b')).toHaveLength(8);
+    expect(strokes).toHaveLength(5);
+    expect(new Set(strokes)).toEqual(new Set(['161616']));
+    expect(source.match(/<path|%3Cpath/g)).toHaveLength(1);
+    expect(source.match(/%3Crect width='100' height='100'/g)).toHaveLength(4);
   });
 
   it('hangs the photos inside a greenhouse: a gabled roof, two walls and a floor', () => {
     const source = readStudy('PhotosScrapbook.html');
 
     expect(source).toMatch(/\.scrap__page::before \{[^}]*bottom: 100%;[^}]*viewBox='0 0 200 60'/);
-    expect(source).toMatch(/\.scrap__page::after \{[^}]*border: 2\.4px solid #7f8b8a;[^}]*border-top: 0;/);
+    expect(source).toMatch(/\.scrap__page::after \{[^}]*border: 2\.4px solid #161616;[^}]*border-top: 0;/);
     expect(source).toMatch(/\.scrap__page \{[^}]*margin-top: 22cqw;/);
   });
 });
