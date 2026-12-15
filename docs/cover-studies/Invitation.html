@@ -28,10 +28,10 @@
     --pill-text: var(--paper);
 
     /* Crayon marks as SVG backgrounds. Colors are literal (url() cannot read custom properties):
-       pencil #3a3a37, bloom #d8433b, ink #161616. Two loose passes, stretched to the box. */
-    --crayon-underline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M2 4.6C34 3.3 70 5.2 104 3.9S168 5 198 3.4' fill='none' stroke='%233a3a37' stroke-width='1.7' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M5 5.7C48 4.8 96 6.5 140 5.1S186 6 196 5.1' fill='none' stroke='%233a3a37' stroke-width='1' stroke-linecap='round' opacity='.55' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+       frame #7f8b8a (the cover greenhouse's line), bloom #d8433b, dark frame #5e6a69. Two loose passes, stretched to the box. */
+    --crayon-underline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M2 4.6C34 3.3 70 5.2 104 3.9S168 5 198 3.4' fill='none' stroke='%237f8b8a' stroke-width='1.7' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M5 5.7C48 4.8 96 6.5 140 5.1S186 6 196 5.1' fill='none' stroke='%237f8b8a' stroke-width='1' stroke-linecap='round' opacity='.55' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
     --crayon-underline-bloom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M2 4.6C34 3.3 70 5.2 104 3.9S168 5 198 3.4' fill='none' stroke='%23d8433b' stroke-width='2.2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M5 5.7C48 4.8 96 6.5 140 5.1S186 6 196 5.1' fill='none' stroke='%23d8433b' stroke-width='1.2' stroke-linecap='round' opacity='.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
-    --crayon-underline-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M2 4.6C34 3.3 70 5.2 104 3.9S168 5 198 3.4' fill='none' stroke='%23161616' stroke-width='2.3' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M5 5.7C48 4.8 96 6.5 140 5.1S186 6 196 5.1' fill='none' stroke='%23161616' stroke-width='1.2' stroke-linecap='round' opacity='.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    --crayon-underline-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M2 4.6C34 3.3 70 5.2 104 3.9S168 5 198 3.4' fill='none' stroke='%235e6a69' stroke-width='2.3' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M5 5.7C48 4.8 96 6.5 140 5.1S186 6 196 5.1' fill='none' stroke='%235e6a69' stroke-width='1.2' stroke-linecap='round' opacity='.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
     /* A loop that does not quite close: it overshoots into the top, like a circle drawn in one go. */
     --crayon-circle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 50' preserveAspectRatio='none'%3E%3Cpath d='M22 9C48 1 98 2 113 15C123 25 110 43 72 46C38 49 6 42 5 27C4 14 22 7 46 6.5C60 6 72 7 82 9.5' fill='none' stroke='%23d8433b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M30 6C70 2 112 8 115 24C117 38 88 47 58 46.5C26 46 8 37 9 24C10 13 30 6 54 5' fill='none' stroke='%23d8433b' stroke-width='1' stroke-linecap='round' opacity='.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
   }
@@ -789,6 +789,31 @@
     width: 100%;
     height: calc(min(100vw, 440px) * 6.24);
     height: 624cqw;
+    margin-top: 22cqw;
+  }
+
+  /* The photos hang inside the cover's greenhouse: a gabled roof over the page, then two walls and a floor
+     in the cover frame's grey-green (#7f8b8a). The walls run 1% in from the edges, outside every photo slot (x 3 to 96). */
+  .scrap__page::before,
+  .scrap__page::after {
+    content: '';
+    position: absolute;
+    left: 1%;
+    right: 1%;
+    pointer-events: none;
+  }
+
+  .scrap__page::before {
+    bottom: 100%;
+    height: 21cqw;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cpath d='M1.2 59.6C34 41 67 22 100 3C133 22 166 41 198.8 59.6' fill='none' stroke='%237f8b8a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M3 58.6C35 40.5 68 22.6 100.8 4.6C133 22.4 165 40.8 197 58.4' fill='none' stroke='%237f8b8a' stroke-width='1' stroke-linecap='round' opacity='.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  }
+
+  .scrap__page::after {
+    top: 0;
+    bottom: -16px;
+    border: 2.4px solid #7f8b8a;
+    border-top: 0;
   }
 
   .scrap__photo {
@@ -812,12 +837,12 @@
 
   /* Crayon frame: a wobbly rectangle drawn over the photo's edge, stretched to the photo (non-scaling stroke).
      Four drawings cycle so no two neighbours look stamped. Colors are literal: url() cannot read custom properties
-     (#333333: a neutral grey close to black, no green tint). */
+     (#6f7c7b: the cover greenhouse's frame grey-green, a shade darker so it holds against the photos). */
   .scrap__page {
-  --scrap-frame-1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M1.7 1.7C33.7 2.5 65.4 1.2 100.2 1.9M97.7 0.2C98.5 33.7 97.3 65.4 98.1 99.4M98.1 98.1C66.3 98.5 34.6 98 0.4 98.1M1.7 98.5C2.6 66.3 2.3 34.6 1.7 1' fill='none' stroke='%23333333' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M2.3 2C34.2 3.1 65.6 2.2 98.7 2.7M98.4 1.6C97.3 34.2 97.2 65.6 97.9 99.1M98.3 97.6C66.1 97.6 34.5 98.3 0.2 98.1M2.5 98.6C3 66.2 3.2 34.8 2.9 1.7' fill='none' stroke='%23333333' stroke-width='1.2' stroke-linecap='round' opacity='.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
-  --scrap-frame-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M1.5 2.2C33.7 1.5 65.4 1.9 100.4 1.7M98.4 1C98.9 33.7 98.2 65.4 98.5 99.5M98.8 97.4C66.3 97.7 34.6 97.7 1.3 97.9M2.5 99.1C2.8 66.3 1.4 34.6 1.6 0.2' fill='none' stroke='%23333333' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M1.8 2.4C34.2 2.6 65.6 3.2 99.6 2.9M98.5 2.6C97 34.2 97.5 65.6 97.4 99.1M97.9 98.5C66 97.9 34.5 97.1 1.5 97.9M2 98.7C3.2 66.2 3.1 34.8 2.8 0.6' fill='none' stroke='%23333333' stroke-width='1.2' stroke-linecap='round' opacity='.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
-  --scrap-frame-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M-0.1 1.6C33.7 2.3 65.4 2.9 98.5 1.4M97.8 1.5C97.4 33.7 97.5 65.4 98.3 99.2M100 98.1C66.3 98.3 34.6 97.2 0.5 98.5M2.4 99.4C1.1 66.3 1.4 34.6 2 0.7' fill='none' stroke='%23333333' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M2.4 2C34.2 2.5 65.6 2.2 99.8 2.8M97.8 1.3C98.3 34.2 97.3 65.6 97.2 99.1M98 97.6C66 97 34.5 97.3 0.1 97.8M2 98.8C1.6 66.2 3.3 34.8 2.9 0.7' fill='none' stroke='%23333333' stroke-width='1.2' stroke-linecap='round' opacity='.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
-  --scrap-frame-4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M-0.1 2.6C33.7 1.7 65.4 1.5 98.8 1.5M97.9 -0.1C97.6 33.7 97.3 65.4 97.8 99.1M98.7 97.9C66.3 97.9 34.6 97.8 1.1 97.7M1.8 98.6C1.4 66.3 2.3 34.6 2.5 -0.4' fill='none' stroke='%23333333' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M2 2.1C34.2 3.3 65.6 2.3 100.4 3M98.5 1.9C97.3 34.2 97.2 65.6 97.2 99.7M98.4 97.4C66.1 98 34.5 98.3 0.6 98.1M2.1 98.6C1.4 66.2 3.1 34.8 2.4 1.8' fill='none' stroke='%23333333' stroke-width='1.2' stroke-linecap='round' opacity='.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --scrap-frame-1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M1.7 1.7C33.7 2.5 65.4 1.2 100.2 1.9M97.7 0.2C98.5 33.7 97.3 65.4 98.1 99.4M98.1 98.1C66.3 98.5 34.6 98 0.4 98.1M1.7 98.5C2.6 66.3 2.3 34.6 1.7 1' fill='none' stroke='%236f7c7b' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M2.3 2C34.2 3.1 65.6 2.2 98.7 2.7M98.4 1.6C97.3 34.2 97.2 65.6 97.9 99.1M98.3 97.6C66.1 97.6 34.5 98.3 0.2 98.1M2.5 98.6C3 66.2 3.2 34.8 2.9 1.7' fill='none' stroke='%236f7c7b' stroke-width='1.2' stroke-linecap='round' opacity='.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --scrap-frame-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M1.5 2.2C33.7 1.5 65.4 1.9 100.4 1.7M98.4 1C98.9 33.7 98.2 65.4 98.5 99.5M98.8 97.4C66.3 97.7 34.6 97.7 1.3 97.9M2.5 99.1C2.8 66.3 1.4 34.6 1.6 0.2' fill='none' stroke='%236f7c7b' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M1.8 2.4C34.2 2.6 65.6 3.2 99.6 2.9M98.5 2.6C97 34.2 97.5 65.6 97.4 99.1M97.9 98.5C66 97.9 34.5 97.1 1.5 97.9M2 98.7C3.2 66.2 3.1 34.8 2.8 0.6' fill='none' stroke='%236f7c7b' stroke-width='1.2' stroke-linecap='round' opacity='.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --scrap-frame-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M-0.1 1.6C33.7 2.3 65.4 2.9 98.5 1.4M97.8 1.5C97.4 33.7 97.5 65.4 98.3 99.2M100 98.1C66.3 98.3 34.6 97.2 0.5 98.5M2.4 99.4C1.1 66.3 1.4 34.6 2 0.7' fill='none' stroke='%236f7c7b' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M2.4 2C34.2 2.5 65.6 2.2 99.8 2.8M97.8 1.3C98.3 34.2 97.3 65.6 97.2 99.1M98 97.6C66 97 34.5 97.3 0.1 97.8M2 98.8C1.6 66.2 3.3 34.8 2.9 0.7' fill='none' stroke='%236f7c7b' stroke-width='1.2' stroke-linecap='round' opacity='.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --scrap-frame-4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M-0.1 2.6C33.7 1.7 65.4 1.5 98.8 1.5M97.9 -0.1C97.6 33.7 97.3 65.4 97.8 99.1M98.7 97.9C66.3 97.9 34.6 97.8 1.1 97.7M1.8 98.6C1.4 66.3 2.3 34.6 2.5 -0.4' fill='none' stroke='%236f7c7b' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M2 2.1C34.2 3.3 65.6 2.3 100.4 3M98.5 1.9C97.3 34.2 97.2 65.6 97.2 99.7M98.4 97.4C66.1 98 34.5 98.3 0.6 98.1M2.1 98.6C1.4 66.2 3.1 34.8 2.4 1.8' fill='none' stroke='%236f7c7b' stroke-width='1.2' stroke-linecap='round' opacity='.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
   }
 
   .scrap__photo::after {
@@ -922,7 +947,7 @@
   }
 
   /* Ceremony: laid out like the user's reference page. White paper, one centred column, no title:
-     the date line and place open the section, then the month over a crayon line, the day circled
+     the date and place open the section in the cover's bottom-row layout, then the month over a crayon line, the day circled
      in crayon, a countdown, then the calendar link (the kit's pill). The families are in the section after the greeting. */
 
   .ceremony {
@@ -939,21 +964,39 @@
     margin: 0;
   }
 
-  /* The date written out in Korean, the largest words in the section so it reads at a glance. */
-  .ceremony .ceremony__when {
-    font-family: var(--korean);
-    font-size: clamp(21px, 6.2vw, 24px);
-    font-weight: 500;
-    letter-spacing: -0.02em;
-    line-height: 1.45;
+  /* The date and place repeat the cover's bottom row: the year over the day on the left, the day of the
+     week and time over the place on the right, both sitting on one baseline. Everything else spans both columns. */
+  .ceremony {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 16px;
   }
 
-  .ceremony .ceremony__place {
-    margin-top: 4px;
-    color: var(--soft);
-    font-family: var(--korean);
-    font-size: 17px;
-    line-height: 1.6;
+  .ceremony > * {
+    grid-column: 1 / -1;
+  }
+
+  .ceremony > .ceremony__when {
+    grid-column: 1;
+    align-self: end;
+    text-align: left;
+    font-family: var(--latin);
+    font-size: clamp(22px, 6.4vw, 26px);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ceremony > .ceremony__place {
+    grid-column: 2;
+    align-self: end;
+    text-align: right;
+    font-family: var(--latin), var(--korean);
+    font-size: clamp(18px, 5.2vw, 21px);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
   }
 
   /* The month sits on the only rule in the section: a crayon line as wide as the grid. */
@@ -1375,7 +1418,7 @@
     width: var(--sleeve-w);
     padding: 22px 24px 30px;
     background: #fbf8ef url("textures/paper.png") 0 0 / 200px 200px repeat;
-    border: 1.5px solid #3a3a37;
+    border: 1.5px solid #6f7c7b;
     text-align: center;
   }
 
@@ -1494,7 +1537,7 @@
     min-height: 60px;
     padding: 16px 8px;
     background: #fbf8ef;
-    border: 1px solid #3a3a37;
+    border: 1px solid #6f7c7b;
   }
 
   .songs__card-title {
@@ -1628,8 +1671,8 @@
 <section class="section ceremony" aria-label="예식 안내">
   <time class="visually-hidden" datetime="2027-03-06T17:00:00+09:00">2027년 3월 6일 토요일 오후 5시</time>
   <img class="section-art" src="illustrations/arch.png" width="720" height="450" alt="" loading="lazy" decoding="async">
-  <p class="ceremony__when" aria-hidden="true">2027년 3월 6일 토요일</p>
-  <p class="ceremony__place"><span aria-hidden="true">오후 5시 · </span>식물관PH</p>
+  <p class="ceremony__when" aria-hidden="true">2027<br>03.06</p>
+  <p class="ceremony__place"><span aria-hidden="true">토요일 오후 5시<br></span>식물관PH</p>
   <div class="calendar">
     <p class="calendar__month" aria-hidden="true">2027.03</p>
     <div class="calendar__grid" aria-hidden="true">
