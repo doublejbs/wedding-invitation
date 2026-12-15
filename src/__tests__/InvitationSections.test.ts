@@ -851,7 +851,7 @@ describe('CeremonyInfo.html', () => {
     expect(section.textContent).not.toMatch(/서재호|장영인|아들|딸/);
   });
 
-  it('follows the reference order: date line, place, month, calendar, countdown, calendar link', () => {
+  it('follows the reference order: date, place, month, calendar, countdown, calendar link', () => {
     const section = mountSection('CeremonyInfo.html');
     const order = ['.ceremony__when', '.ceremony__place', '.calendar__month', '.calendar__grid', '.countdown', '.calendar__add'];
     const elements = order.map((selector) => section.querySelector(selector));
@@ -876,22 +876,30 @@ describe('CeremonyInfo.html', () => {
     expect(section.classList.contains('section--dark')).toBe(false);
   });
 
-  it('opens with the date line and the place', () => {
+  it('opens with the date and the place in the cover\'s bottom row words', () => {
     const section = mountSection('CeremonyInfo.html');
     const when = section.querySelector('.ceremony__when');
     const place = section.querySelector('.ceremony__place');
 
-    expect(when?.textContent?.trim()).toBe('2027년 3월 6일 토요일');
+    expect(when?.innerHTML.trim()).toBe('2027<br>03.06');
     expect(when?.getAttribute('aria-hidden')).toBe('true');
-    expect(place?.textContent?.trim()).toBe('오후 5시 · 식물관PH');
+    expect(place?.textContent?.trim()).toBe('토요일 오후 5시식물관PH');
     expect(place?.hasAttribute('aria-hidden')).toBe(false);
-    expect(place?.querySelector('[aria-hidden="true"]')?.textContent).toBe('오후 5시 · ');
+    expect(place?.querySelector('[aria-hidden="true"]')?.innerHTML).toBe('토요일 오후 5시<br>');
   });
 
-  it('makes the date line larger than the month above the calendar', () => {
+  it('lays the date left and the place right, sized like the cover\'s bottom row', () => {
     const source = readStudy('CeremonyInfo.html');
+    const cover = readStudy('GreenhouseCover.html');
+    const readSize = (css: string, selector: string) => {
+      return css.match(new RegExp(`${selector} \\{[^}]*font-size: ([^;]+);`))?.[1];
+    };
 
-    expect(source).toMatch(/\.ceremony \.ceremony__when \{[^}]*font-size: clamp\(21px, 6\.2vw, 24px\)/);
+    expect(source).toMatch(/\.ceremony \{[^}]*display: grid;[^}]*grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\);/);
+    expect(source).toMatch(/\.ceremony > \.ceremony__when \{[^}]*grid-column: 1;[^}]*text-align: left;/);
+    expect(source).toMatch(/\.ceremony > \.ceremony__place \{[^}]*grid-column: 2;[^}]*text-align: right;/);
+    expect(readSize(source, '\\.ceremony > \\.ceremony__when')).toBe(readSize(cover, '\\.details__date'));
+    expect(readSize(source, '\\.ceremony > \\.ceremony__place')).toBe(readSize(cover, '\\.details__rest'));
     expect(source).toMatch(/\.ceremony \.calendar__month \{[^}]*font-size: clamp\(19px, 5\.6vw, 21px\)/);
   });
 
@@ -1099,12 +1107,21 @@ describe('section spacing', () => {
 });
 
 describe('PhotosScrapbook.html frames', () => {
-  it('draws every crayon frame in a neutral near-black grey', () => {
+  it('draws every crayon frame in the cover greenhouse\'s grey-green', () => {
     const source = readStudy('PhotosScrapbook.html');
     const strokes = [...source.matchAll(/stroke='%23([0-9a-f]{6})'/g)].map((match) => match[1]);
 
-    expect(strokes).toHaveLength(8);
-    expect(new Set(strokes)).toEqual(new Set(['333333']));
+    expect(strokes).toHaveLength(10);
+    expect(new Set(strokes)).toEqual(new Set(['6f7c7b', '7f8b8a']));
+    expect(strokes.filter((stroke) => stroke === '6f7c7b')).toHaveLength(8);
+  });
+
+  it('hangs the photos inside a greenhouse: a gabled roof, two walls and a floor', () => {
+    const source = readStudy('PhotosScrapbook.html');
+
+    expect(source).toMatch(/\.scrap__page::before \{[^}]*bottom: 100%;[^}]*viewBox='0 0 200 60'/);
+    expect(source).toMatch(/\.scrap__page::after \{[^}]*border: 2\.4px solid #7f8b8a;[^}]*border-top: 0;/);
+    expect(source).toMatch(/\.scrap__page \{[^}]*margin-top: 22cqw;/);
   });
 });
 
