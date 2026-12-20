@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>손님 링크</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500&family=Noto+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Guest-link admin (/admin): the couple add names and copy each guest's link. Same paper, ink and type as the
+     invitation; the list is the page. The data lives in api/Guests.ts. */
+  :root {
+    --paper: #fbfbf8;
+    --ink: #161616;
+    --soft: #6b6b66;
+    --line: #161616;
+    --bloom: #d8433b;
+    --latin: 'Archivo', system-ui, sans-serif;
+    --korean: 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--latin), var(--korean);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 40px 24px calc(48px + env(safe-area-inset-bottom));
+  }
+
+  h1 {
+    margin: 0 0 28px;
+    font-size: clamp(28px, 8.5vw, 33px);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  /* One-line inputs: no box, a solid ink line to write on, like the song request card. */
+  .field {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 0 8px;
+    border: 0;
+    border-bottom: 1.5px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 17px;
+    outline: none;
+  }
+
+  .field:focus-visible {
+    border-bottom-color: var(--bloom);
+  }
+
+  .row {
+    display: flex;
+    gap: 12px;
+    align-items: end;
+  }
+
+  .pill {
+    flex: none;
+    min-height: 46px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--paper);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .pill:disabled {
+    opacity: 0.35;
+  }
+
+  .pill:focus-visible,
+  .guest:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  .message {
+    min-height: 1.5em;
+    margin: 10px 0 0;
+    color: var(--soft);
+    font-size: 13px;
+  }
+
+  .message[data-tone='error'] {
+    color: var(--bloom);
+  }
+
+  .search {
+    margin-top: 36px;
+  }
+
+  .count {
+    margin: 28px 0 4px;
+    color: var(--soft);
+    font-size: 13px;
+  }
+
+  .list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Each guest is one button: tap anywhere on the row to copy the link. */
+  .guest {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 12px;
+    width: 100%;
+    padding: 16px 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .guest:active {
+    background: rgba(22, 22, 22, 0.04);
+  }
+
+  .guest__name {
+    font-size: 19px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+
+  .guest__state {
+    align-self: center;
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    color: var(--soft);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .guest__state[data-state='copied'] {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .guest__link {
+    color: var(--soft);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .empty {
+    padding: 24px 0;
+    color: var(--soft);
+    font-size: 15px;
+  }
+</style>
+</head>
+<body>
+  <h1>손님 링크</h1>
+
+  <main>
+    <form data-add>
+      <div class="row">
+        <input class="field" type="text" name="name" placeholder="새 손님 이름" maxlength="40" autocomplete="off" required aria-label="새 손님 이름">
+        <button class="pill" type="submit">추가</button>
+      </div>
+      <p class="message" data-add-message role="status"></p>
+    </form>
+
+    <input class="field search" type="search" placeholder="이름 검색" autocomplete="off" aria-label="이름 검색" data-search>
+
+    <p class="count" data-count></p>
+    <ul class="list" data-list></ul>
+  </main>
+
+<script>
+  (() => {
+    const SITE_URL = 'https://jinyongharim.com';
+    const API_URL = '/api/Guests';
+    const DEPLOYED_URL = '/guests.json';
+    const DEPLOY_CHECK_MS = 10000;
+    const COPIED_MS = 1600;
+
+    const addForm = document.querySelector('[data-add]');
+    const addMessage = document.querySelector('[data-add-message]');
+    const search = document.querySelector('[data-search]');
+    const count = document.querySelector('[data-count]');
+    const list = document.querySelector('[data-list]');
+
+    // Newest first: [{ key, name }]
+    let guests = [];
+    let deployedKeys = new Set();
+    let deployTimer = 0;
+
+    const getLink = (key) => `${SITE_URL}?k=${key}`;
+
+    const showMessage = (element, text, tone = '') => {
+      element.textContent = text;
+      element.dataset.tone = tone;
+    };
+
+    const callApi = async (init = {}) => {
+      const response = await fetch(API_URL, {
+        ...init,
+        headers: init.body ? { 'content-type': 'application/json' } : {},
+      });
+      const body = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(body.error ?? '잠시 뒤 다시 해 주세요.');
+      }
+
+      return body;
+    };
+
+    // Works where navigator.clipboard is missing or refused (older in-app browsers).
+    const copyText = async (text) => {
+      try {
+        await navigator.clipboard.writeText(text);
+
+        return true;
+      } catch {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.append(area);
+        area.select();
+        const isCopied = document.execCommand('copy');
+        area.remove();
+
+        return isCopied;
+      }
+    };
+
+    const getStateText = (key) => {
+      return deployedKeys.has(key) ? '복사' : '배포 중';
+    };
+
+    const createRow = ({ key, name }) => {
+      const item = document.createElement('li');
+      const button = document.createElement('button');
+      const nameText = document.createElement('span');
+      const state = document.createElement('span');
+      const link = document.createElement('span');
+
+      button.type = 'button';
+      button.className = 'guest';
+      button.dataset.key = key;
+      button.setAttribute('aria-label', `${name} 링크 복사`);
+      nameText.className = 'guest__name';
+      nameText.textContent = name;
+      state.className = 'guest__state';
+      state.textContent = getStateText(key);
+      link.className = 'guest__link';
+      link.textContent = getLink(key);
+      button.append(nameText, state, link);
+      item.append(button);
+
+      return item;
+    };
+
+    const render = () => {
+      const query = search.value.trim().toLowerCase();
+      const shown = guests.filter(({ name }) => name.toLowerCase().includes(query));
+
+      count.textContent = query ? `${guests.length}명 중 ${shown.length}명` : `모두 ${guests.length}명`;
+
+      if (!shown.length) {
+        const empty = document.createElement('li');
+        empty.className = 'empty';
+        empty.textContent = query ? '찾는 이름이 없어요.' : '아직 손님이 없어요.';
+        list.replaceChildren(empty);
+
+        return;
+      }
+
+      list.replaceChildren(...shown.map(createRow));
+    };
+
+    // A new guest's link works only after Vercel deploys the commit; until then the row says 배포 중.
+    const checkDeployed = async () => {
+      window.clearTimeout(deployTimer);
+
+      try {
+        const response = await fetch(`${DEPLOYED_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        deployedKeys = new Set(Object.keys(await response.json()));
+      } catch {
+        // Keep the last known state; try again on the next tick.
+      }
+
+      list.querySelectorAll('.guest').forEach((button) => {
+        const state = button.querySelector('.guest__state');
+
+        if (state.dataset.state !== 'copied') {
+          state.textContent = getStateText(button.dataset.key);
+        }
+      });
+
+      if (guests.some(({ key }) => !deployedKeys.has(key))) {
+        deployTimer = window.setTimeout(checkDeployed, DEPLOY_CHECK_MS);
+      }
+    };
+
+    const loadGuests = async () => {
+      count.textContent = '불러오는 중…';
+
+      try {
+        const body = await callApi();
+
+        if (!body.guests) {
+          throw new Error('명단을 불러오지 못했어요. 잠시 뒤 다시 해 주세요.');
+        }
+
+        guests = Object.entries(body.guests).map(([key, name]) => ({ key, name })).reverse();
+        render();
+        await checkDeployed();
+      } catch (error) {
+        count.textContent = error.message;
+      }
+    };
+
+    const handleAddSubmit = async (event) => {
+      event.preventDefault();
+      const input = addForm.elements.name;
+      const button = addForm.querySelector('button');
+      const name = input.value.trim();
+
+      if (!name) {
+        return;
+      }
+
+      button.disabled = true;
+      showMessage(addMessage, '추가하는 중…');
+
+      try {
+        const added = await callApi({ method: 'POST', body: JSON.stringify({ name }) });
+
+        if (!added.key) {
+          throw new Error('추가하지 못했어요. 잠시 뒤 다시 해 주세요.');
+        }
+
+        guests = [added, ...guests];
+        input.value = '';
+        search.value = '';
+        render();
+        const isCopied = await copyText(getLink(added.key));
+        showMessage(addMessage, `${added.name} 추가${isCopied ? ', 링크 복사했어요' : ''}. 30초쯤 뒤부터 링크가 열려요.`);
+        await checkDeployed();
+      } catch (error) {
+        showMessage(addMessage, error.message, 'error');
+      } finally {
+        button.disabled = false;
+      }
+    };
+
+    const handleListClick = async (event) => {
+      const button = event.target.closest('.guest');
+
+      if (!button) {
+        return;
+      }
+
+      const state = button.querySelector('.guest__state');
+      const isCopied = await copyText(getLink(button.dataset.key));
+
+      state.dataset.state = 'copied';
+      state.textContent = isCopied ? '복사했어요' : '복사 실패';
+      window.setTimeout(() => {
+        delete state.dataset.state;
+        state.textContent = getStateText(button.dataset.key);
+      }, COPIED_MS);
+    };
+
+    addForm.addEventListener('submit', handleAddSubmit);
+    search.addEventListener('input', render);
+    list.addEventListener('click', handleListClick);
+
+    loadGuests();
+  })();
+</script>
+</body>
+</html>
