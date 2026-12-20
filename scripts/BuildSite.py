@@ -159,7 +159,11 @@ for name in sorted(illustrations):
 for name in SHARE_FILES:
     shutil.copy(SHARE / name, SITE / name)
 
-print(f'site/{" + site/".join(documents)} + {len(used)} photos + {len(textures)} textures + {len(illustrations)} illustrations + {len(SHARE_FILES)} share files')
+# The guest-link admin page (/admin) is a whole document already; its data comes from api/Guests.ts.
+(SITE / 'admin').mkdir()
+shutil.copy(STUDIES / 'admin' / 'GuestAdmin.html', SITE / 'admin' / 'index.html')
+
+print(f'site/{" + site/".join(documents)} + site/admin/index.html + {len(used)} photos + {len(textures)} textures + {len(illustrations)} illustrations + {len(SHARE_FILES)} share files')
 
 # The song request saves nothing until its Apps Script address is filled in (docs/SectionsSpec.md 2-8).
 if re.search(r"const SONGS_ENDPOINT = '';", (STUDIES / 'SongRequest.html').read_text(encoding='utf-8')):

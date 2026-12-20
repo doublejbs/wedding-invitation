@@ -127,6 +127,9 @@ git config user.email "doublejbs@naver.com"
 - 손님마다 `https://jinyongharim.com?k=mj7k2a` 같은 링크를 보내면 커버 제목 아래 가운데에 필기체 `for`와 그 아래 줄에 이름이 뜬다(모두 검정, 이름은 제목과 같은 글꼴의 보통 굵기 400). 이름은 `docs/cover-studies/share/guests.json`(키→이름)에서 찾는다(`docs/SectionsSpec.md` 2-0).
 - 손님 추가: `python3 scripts/AddGuest.py 민지 "김민지 선배님"` → 링크가 출력되고 명단에 들어간다. 인자 없이 돌리면 전체 링크 목록. 커밋해서 main에 올리면 배포된다.
 - **저장소가 공개라 명단의 이름은 GitHub와 `/guests.json`에서 누구나 볼 수 있다**(사용자가 알고 고름, 2026-12-13).
+- **관리 페이지 `https://jinyongharim.com/admin`**(2026-12-20 사용자 요청): 비밀번호 없이(사용자 요청) 휴대폰에서 이름 추가·검색, 이름을 누르면 그 손님 링크가 바로 복사된다. 새로 추가한 이름은 배포가 끝날 때까지(30초쯤) `배포 중`으로 표시된다. 원본은 `docs/cover-studies/admin/GuestAdmin.html`(`BuildSite.py`가 `site/admin/index.html`로 복사, 검색 제외), 데이터는 Vercel 함수 `api/Guests.ts`(`/api/Guests`)가 GitHub API로 `guests.json`을 읽고 main에 커밋한다(커밋 메시지 `손님 추가: 이름`). 그래서 관리 페이지로 추가하면 로컬은 `git pull`해야 맞춰진다.
+  - Vercel 환경변수(Production) `GITHUB_TOKEN`(이 저장소만 Contents 읽기·쓰기 권한인 fine-grained 토큰)이 있어야 목록·추가가 동작한다. 환경변수를 바꾼 뒤에는 다시 배포해야 반영된다.
+  - 비밀번호가 없어서 주소를 아는 사람은 누구나 이름을 추가할 수 있다(사용자가 고름).
 
 ### 파비콘·공유 미리보기 (온실 그림)
 
