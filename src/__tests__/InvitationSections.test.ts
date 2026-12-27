@@ -1164,7 +1164,7 @@ describe('Directions.html', () => {
     section.querySelectorAll('strong.directions__key').forEach((key) => {
       expect(key.closest('.directions__item')?.querySelector('.label')?.textContent).toBe('주차');
     });
-    expect(readStudy('Directions.html')).toMatch(/\.directions__key \{[^}]*font-weight: 700;[^}]*background: linear-gradient\([^}]*box-decoration-break: clone;/);
+    expect(readStudy('Directions.html')).toMatch(/\.directions__key \{[^}]*font-weight: 700;[^}]*color: var\(--pill-text\);[^}]*background: var\(--ink\);[^}]*border-radius: 3px;[^}]*box-decoration-break: clone;/);
   });
 
   // Every mount may append the Naver map script to <head> and set its auth-failure global.

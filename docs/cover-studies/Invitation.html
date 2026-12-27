@@ -1239,12 +1239,14 @@
     color: var(--ink);
   }
 
-  /* Parking: the two things guests must not miss (SectionsSpec 2-4). Bold with a soft highlighter band, never an
-     underline, which marks text that copies. */
+  /* Parking: the two things guests must not miss (SectionsSpec 2-4). A small ink label in the pill's colours (not
+     tappable), never an underline, which marks text that copies. */
   .directions__key {
     font-weight: 700;
-    padding: 0 2px;
-    background: linear-gradient(transparent 58%, color-mix(in srgb, var(--ink) 12%, transparent) 58%);
+    color: var(--pill-text);
+    background: var(--ink);
+    padding: 1px 5px;
+    border-radius: 3px;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
   }
