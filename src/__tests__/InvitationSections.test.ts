@@ -1156,6 +1156,17 @@ describe('Directions.html', () => {
     expect(section.textContent).not.toContain('○');
   });
 
+  it('highlights the public car park and the free parking ticket in the parking line', () => {
+    const section = mountSection('Directions.html');
+    const keys = [...section.querySelectorAll('.directions__item strong.directions__key')].map((key) => key.textContent);
+
+    expect(keys).toEqual(['수서역 1번 출구 공영주차장', '무료 주차권은 축의대에서']);
+    section.querySelectorAll('strong.directions__key').forEach((key) => {
+      expect(key.closest('.directions__item')?.querySelector('.label')?.textContent).toBe('주차');
+    });
+    expect(readStudy('Directions.html')).toMatch(/\.directions__key \{[^}]*font-weight: 700;[^}]*background: linear-gradient\([^}]*box-decoration-break: clone;/);
+  });
+
   // Every mount may append the Naver map script to <head> and set its auth-failure global.
   afterEach(() => {
     document.querySelectorAll('script[src^="https://oapi.map.naver.com"]').forEach((script) => {

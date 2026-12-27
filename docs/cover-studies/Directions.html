@@ -155,6 +155,16 @@
     display: block;
     color: var(--ink);
   }
+
+  /* Parking: the two things guests must not miss (SectionsSpec 2-4). Bold with a soft highlighter band, never an
+     underline, which marks text that copies. */
+  .directions__key {
+    font-weight: 700;
+    padding: 0 2px;
+    background: linear-gradient(transparent 58%, color-mix(in srgb, var(--ink) 12%, transparent) 58%);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
 </style>
 
 <section class="section section--detail directions" aria-label="오시는 길">
@@ -180,7 +190,7 @@
     </p>
     <p class="directions__item">
       <span class="label">주차</span>
-      <span class="prose">수서역 1번 출구 공영주차장 이용 후<br>셔틀버스 탑승<br>※ 무료 주차권은 축의대에서 받아가세요</span>
+      <span class="prose"><strong class="directions__key">수서역 1번 출구 공영주차장</strong> 이용 후<br>셔틀버스 탑승<br>※ <strong class="directions__key">무료 주차권은 축의대에서</strong> 받아가세요</span>
     </p>
     <p class="directions__item">
       <span class="label">셔틀버스</span>
